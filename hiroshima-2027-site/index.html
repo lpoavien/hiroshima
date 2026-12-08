@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2B3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>2027 廣島員旅</title>
+<style>
+:root{
+  --paper:#EAF0F3;
+  --card:#FFFFFF;
+  --ink:#1B2B3E;
+  --sea:#2A4C73;
+  --lemon:#F3C623;
+  --lemon-soft:#FBF0BF;
+  --mist:#6F7F8D;
+  --line:#D3DCE3;
+  --momiji:#BE3F2A;
+  --pine:#2B7A6C;
+  /* 微軟正黑體；手機沒有內建時改用系統黑體（iPhone：蘋方，Android：思源黑體） */
+  --display:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+  --body:"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--sea)}
+:focus-visible{outline:2px solid var(--sea);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:calc(84px + var(--safe-b))}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;padding:calc(14px + var(--safe-t)) 20px 14px;overflow:hidden}
+.top .trip{font-size:12.5px;color:#AFC0CF;display:flex;justify-content:space-between;align-items:center}
+.top h1{font-family:var(--display);font-weight:700;font-size:28px;margin:2px 0 0;letter-spacing:.02em;line-height:1.25}
+.waves{display:block;width:100%;height:16px;margin-top:10px;color:var(--paper)}
+
+/* ---------- bottom nav ---------- */
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;z-index:30;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 12px calc(6px + var(--safe-b))}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:12px;color:var(--mist);border-radius:12px}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-selected="true"]{color:var(--ink);font-weight:700}
+.nav button[aria-selected="true"] .pip{background:var(--lemon)}
+.nav .pip{width:36px;height:4px;border-radius:2px;background:transparent;margin-bottom:2px}
+
+.page{display:none;padding:0 16px}
+.page.on{display:block}
+
+/* ---------- split: total ---------- */
+.total{background:var(--ink);color:#fff;padding:2px 20px 20px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+.total .lbl{font-size:13px;color:#AFC0CF}
+.total .big{font-family:var(--display);font-size:38px;line-height:1.1;color:var(--lemon)}
+.total .big small{font-size:22px;margin-right:2px}
+.total .side{text-align:right;font-size:13px;color:#AFC0CF;line-height:1.6}
+.total .side b{color:#fff;font-weight:500}
+.total-wrap{background:var(--ink);margin:0 -16px}
+.total-wrap .waves{margin-top:0;color:var(--paper)}
+.top.flat{padding-bottom:6px}
+
+.seg{display:flex;background:#DCE4EA;border-radius:12px;padding:4px;margin:14px 0 12px}
+.seg button{flex:1;padding:8px 0;border-radius:9px;font-size:14px;color:var(--mist)}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(27,43,62,.12)}
+
+/* filters */
+.filters{position:sticky;top:var(--toph,96px);z-index:10;background:var(--paper);margin:0 -16px;padding:6px 16px 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13.5px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip .wk{color:var(--mist);margin-left:3px;font-size:12px}
+.chip[aria-pressed="true"] .wk{color:#AFC0CF}
+.person-pick{margin-top:8px;display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:left}
+.person-pick .t{flex:1;font-size:14px}
+.person-pick .t span{color:var(--mist)}
+.person-pick svg{width:18px;height:18px;color:var(--mist)}
+
+/* person summary */
+.psum{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-radius:14px;margin-bottom:12px;border:1px solid var(--line)}
+.psum>div{padding:10px 12px}
+.psum>div+div{border-left:1px solid var(--line)}
+.psum .k{font-size:12px;color:var(--mist)}
+.psum .v{font-size:17px;font-weight:700}
+.pos{color:var(--pine)} .neg{color:var(--momiji)}
+
+/* expense list */
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}
+.dayhead h3{font-family:var(--display);font-size:18px;margin:0;font-weight:700}
+.dayhead span{font-size:13px;color:var(--mist)}
+.exp{display:flex;gap:12px;width:100%;text-align:left;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;border:1px solid transparent}
+.exp:active{border-color:var(--line)}
+.exp .main{flex:1;min-width:0}
+.exp .title{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp .title.empty{color:var(--mist);font-weight:400}
+.exp .meta{font-size:12.5px;color:var(--mist);margin-top:2px}
+.exp .amt{text-align:right}
+.exp .amt b{display:block;font-size:17px}
+.exp .amt span{font-size:12px;color:var(--mist)}
+.exp .amt .mine{color:var(--ink);font-weight:500}
+
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;letter-spacing:.02em}
+.stack{display:flex;margin-top:6px}
+.stack .av{width:20px;height:20px;font-size:8px;border:1.5px solid #fff;margin-right:-5px}
+.stack .more{font-size:11.5px;color:var(--mist);margin-left:10px;align-self:center}
+
+.empty-state{text-align:center;padding:48px 20px 24px;color:var(--mist)}
+.empty-state h3{font-family:var(--display);color:var(--ink);font-size:20px;margin:12px 0 4px}
+.empty-state svg{width:72px;height:72px;color:var(--sea)}
+.ghost{margin-top:14px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13.5px;color:var(--ink)}
+
+/* settle */
+.card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.card h4{margin:0 0 8px;font-size:15px}
+.card .hint{font-size:12.5px;color:var(--mist);margin:-4px 0 8px}
+.brow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #EEF2F5}
+.brow:first-of-type{border-top:0}
+.brow .n{flex:1;min-width:0}
+.brow .n b{font-weight:500;display:block}
+.brow .n span{font-size:12px;color:var(--mist)}
+.brow .d{font-weight:700;text-align:right}
+.bar{height:4px;background:#EEF2F5;border-radius:2px;margin-top:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+.xfer{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #EEF2F5;font-size:14.5px}
+.xfer:first-of-type{border-top:0}
+.xfer .arr{color:var(--mist);font-size:12px}
+.xfer .m{margin-left:auto;font-weight:700}
+.rate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mist)}
+.rate input{width:68px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;text-align:right;background:#fff}
+.copy{width:100%;margin-top:10px;padding:10px;border-radius:12px;background:var(--paper);font-size:14px;font-weight:500}
+
+/* FAB */
+.fab{position:fixed;z-index:25;right:max(16px,calc(50% - 224px));bottom:calc(80px + var(--safe-b));background:var(--lemon);color:var(--ink);font-weight:700;font-size:15px;padding:13px 20px 13px 16px;border-radius:999px;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(27,43,62,.22)}
+.fab svg{width:20px;height:20px}
+.fab[hidden]{display:none}
+
+/* ---------- bottom sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(17,28,41,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;z-index:50;background:var(--paper);border-radius:22px 22px 0 0;max-height:92vh;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform:translate(-50%,105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s;padding:8px 18px calc(18px + var(--safe-b))}
+.sheet:has(.actions){padding-bottom:0}
+.sheet.on{transform:translate(-50%,0);visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+.grab{width:40px;height:5px;border-radius:3px;background:#C3CDD5;margin:4px auto 10px}
+.sheet h2{font-family:var(--display);font-size:22px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+.sheet h2 button{font-family:var(--body);font-size:14px;color:var(--mist);padding:4px}
+.field{background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:10px}
+.field label,.field .lab{display:block;font-size:12.5px;color:var(--mist);margin-bottom:2px}
+.field input{width:100%;border:0;outline:0;background:transparent;font-size:16px;padding:2px 0}
+.field.amount input{font-family:var(--display);font-size:34px;font-weight:700;line-height:1.2}
+.field.amount .row{display:flex;align-items:baseline;gap:6px}
+.field.amount .cur{font-family:var(--display);font-size:24px;color:var(--mist)}
+.field .rowhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.field .rowhead .lab{margin:0}
+.mini{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--ink);margin-left:6px}
+.people{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--ink);padding:4px 0;border-radius:10px;line-height:1.2;text-align:center;word-break:break-word}
+.pbtn .av{width:40px;height:40px;font-size:12.5px;opacity:.35;transition:opacity .12s,transform .12s;position:relative}
+.pbtn[aria-pressed="true"] .av{opacity:1}
+.pbtn[aria-pressed="true"] .av::after{content:"";position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:var(--lemon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.5L12 5.4' fill='none' stroke='%231B2B3E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border:2px solid #fff}
+.pbtn[aria-pressed="false"]{color:var(--mist)}
+.share-note{font-size:13px;color:var(--mist);margin-top:10px;padding-top:10px;border-top:1px solid #EEF2F5}
+.share-note b{color:var(--ink)}
+.actions{display:flex;gap:10px;margin:6px -18px 0;padding:12px 18px calc(12px + var(--safe-b));position:sticky;bottom:0;background:var(--paper);box-shadow:0 -8px 12px -10px rgba(27,43,62,.35);z-index:2}
+.primary{flex:1;background:var(--ink);color:#fff;font-weight:700;padding:14px;border-radius:14px;font-size:16px}
+.primary:disabled{background:#9AA8B5}
+.danger{padding:14px 18px;border-radius:14px;background:#fff;color:var(--momiji);font-weight:500}
+.err{color:var(--momiji);font-size:13px;margin-top:6px;min-height:18px}
+
+/* ---------- trip ---------- */
+.stubs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:14px 16px 14px}
+.stubs::-webkit-scrollbar{display:none}
+.stub{flex:none;width:66px;background:#fff;border-radius:10px;padding:8px 0 9px;text-align:center;position:relative;
+  -webkit-mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle 5px at 50% 0,#0000 98%,#000) top/100% 51% no-repeat,radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/100% 51% no-repeat}
+.stub .m{font-size:11px;color:var(--mist)}
+.stub .d{font-family:var(--display);font-size:26px;font-weight:700;line-height:1.1}
+.stub .w{font-size:11.5px;color:var(--mist);border-top:1px dashed var(--line);margin:4px 8px 0;padding-top:3px}
+.stub[aria-pressed="true"]{background:var(--ink);color:var(--lemon)}
+.stub[aria-pressed="true"] .m,.stub[aria-pressed="true"] .w{color:#AFC0CF;border-color:#3B5270}
+.stub.ov .d{font-size:17px;padding:5px 0 4px}
+
+.dayttl{margin:2px 2px 14px}
+.dayttl h2{font-family:var(--display);font-size:26px;margin:0;line-height:1.25}
+.dayttl p{margin:2px 0 0;color:var(--mist);font-size:13.5px}
+
+.tl{position:relative;margin-left:2px}
+.tl::before{content:"";position:absolute;left:58px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.ev{display:grid;grid-template-columns:48px 22px 1fr;gap:0 8px;padding:0 0 16px;position:relative}
+.ev .tm{font-size:12.5px;font-weight:700;text-align:right;padding-top:2px;line-height:1.3;color:var(--ink)}
+.ev .tm small{display:block;font-weight:400;color:var(--mist)}
+.ev .dot{width:22px;height:22px;border-radius:50%;background:var(--paper);display:grid;place-items:center;position:relative;z-index:1}
+.ev .dot svg{width:16px;height:16px;color:var(--sea)}
+.ev .bd{background:#fff;border-radius:14px;padding:10px 13px}
+.ev .bd h5{margin:0;font-size:15px;font-weight:700;line-height:1.4}
+.ev .bd p{margin:4px 0 0;font-size:13.5px;color:#43566A}
+.ev .bd .sub{font-size:12.5px;color:var(--mist)}
+.ev.move .bd{background:transparent;padding:2px 0 0 2px}
+.ev.move .bd h5{font-weight:500}
+.ev.stay .bd{background:var(--lemon-soft);border:1px solid #EBD67A}
+.ev.stay .dot{background:var(--lemon)}
+.ev.stay .dot svg{color:var(--ink)}
+.ev.fly .dot{background:var(--ink)}
+.ev.fly .dot svg{color:var(--lemon)}
+.times{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.times span{font-size:12.5px;padding:2px 8px;border-radius:6px;background:var(--paper)}
+.times em{font-style:normal;color:var(--mist);font-size:12px;width:100%}
+.lnk{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13px;font-weight:500;text-decoration:none;color:var(--sea);padding:4px 10px;border-radius:999px;background:var(--paper)}
+.lnk svg{width:13px;height:13px}
+.park{margin-top:8px;padding-top:8px;border-top:1px dashed #DCC76A;font-size:13px;color:#4A4A30}
+.park b{display:flex;align-items:center;gap:5px;color:var(--ink);font-size:13.5px}
+.park b svg{width:15px;height:15px}
+.park ul{margin:4px 0 0;padding-left:18px}
+
+.eat{background:#fff;border-radius:16px;padding:12px 14px;margin:4px 0 18px}
+.eat h4{margin:0 0 8px;font-family:var(--display);font-size:17px}
+.eat .grp{font-size:12.5px;color:var(--mist);margin:8px 0 4px}
+.eat .grp:first-of-type{margin-top:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--paper)}
+
+/* overview */
+.ovsec{margin-bottom:18px}
+.ovsec>h3{font-family:var(--display);font-size:19px;margin:0 0 8px 2px}
+.flight{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.flight .tag{grid-column:1/-1;font-size:12.5px;color:var(--mist);margin-bottom:2px}
+.flight .pt b{font-family:var(--display);font-size:26px;display:block;line-height:1.1}
+.flight .pt span{font-size:12.5px;color:var(--mist)}
+.flight .pt.r{text-align:right}
+.flight svg{width:26px;height:26px;color:var(--sea)}
+.note{font-size:13px;background:#fff;border-left:3px solid var(--lemon);border-radius:0 12px 12px 0;padding:9px 12px;color:#43566A;margin-bottom:8px}
+.note b{color:var(--ink)}
+.hotel{display:grid;grid-template-columns:44px 1fr;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.hotel .n{font-family:var(--display);text-align:center;background:var(--paper);border-radius:10px;padding:6px 0;line-height:1.15}
+.hotel .n b{display:block;font-size:20px}
+.hotel .n span{font-size:11px;color:var(--mist)}
+.hotel h5{margin:0;font-size:15px;line-height:1.4}
+.hotel p{margin:3px 0 0;font-size:12.5px;color:var(--mist)}
+.hotel .px{font-size:13px;color:var(--ink);margin-top:4px}
+.plan{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;padding:7px 0;border-top:1px solid #EEF2F5}
+.plan:first-of-type{border-top:0}
+.plan span{color:var(--mist);font-size:12px;grid-column:1}
+.plan b{grid-row:1/3;grid-column:2;align-self:center}
+
+/* 切換日期的滑入效果 */
+#tripBody.in-r{animation:inR .22s ease-out}
+#tripBody.in-l{animation:inL .22s ease-out}
+@keyframes inR{from{opacity:.3;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:.3;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.hotel .lnk{margin-top:6px}
+/* 成員篩選 */
+.chiprow{display:flex;align-items:center;gap:8px}
+.chiprow .chips{flex:1;min-width:0}
+.memchip{flex:none;display:flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13.5px;max-width:42%}
+.memchip span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memchip .av{width:26px;height:26px;font-size:9px}
+.memchip .pp{width:26px;height:26px;border-radius:50%;background:var(--paper);display:grid;place-items:center;color:var(--sea)}
+.memchip .pp svg{width:16px;height:16px}
+.memchip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* 左滑刪除 */
+.swipe{position:relative;margin-bottom:8px;border-radius:14px;overflow:hidden;background:var(--momiji)}
+.swipe .exp{margin-bottom:0;border-radius:0;position:relative;z-index:1;transition:transform .2s ease;touch-action:pan-y}
+.swipe-del{position:absolute;top:0;right:0;bottom:0;width:88px;color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+/* 行程編輯 */
+.edithint{font-size:12.5px;color:var(--mist);text-align:center;margin:-10px 0 18px}
+.linkbtn{color:var(--sea);font-weight:500;text-decoration:underline;font-size:12.5px}
+.ev .bd[role=button]{cursor:pointer}
+.neutral{padding:14px 16px;border-radius:14px;background:#fff;color:var(--ink);font-weight:500}
+/* 現在進行中 */
+.ev.now .bd,.ev.now.move .bd{background:#DCEBF8;border:1.5px solid var(--sea);padding:10px 13px}
+.ev.now .dot{background:var(--sea)}
+.ev.now .dot svg{color:#fff}
+.ev.now .tm{color:var(--sea)}
+.nowtag{display:inline-block;font-size:11px;font-weight:700;padding:0 7px;border-radius:5px;background:var(--sea);color:#fff;margin-left:6px;vertical-align:2px}
+.stub.today::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--momiji)}
+/* 快捷記帳 */
+.quick{display:flex;gap:8px;margin-top:8px}
+.quick button{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--paper);font-size:13.5px}
+.quick button svg{width:16px;height:16px}
+.quick button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.field .two2 label{margin-bottom:2px}
+#eAddr{margin-bottom:2px}
+/* 導航 */
+.nav-box{margin-top:8px}
+.navbtn{display:inline-flex;align-items:center;gap:6px;background:var(--sea);color:#fff;text-decoration:none;font-size:13.5px;font-weight:500;padding:7px 14px;border-radius:999px}
+.navbtn svg{width:15px;height:15px}
+.navnote{margin-top:6px;font-size:12.5px;color:var(--momiji)}
+.carnav{margin-top:8px;font-size:12.5px;color:#43566A;display:grid;gap:4px;background:rgba(42,76,115,.06);border-radius:10px;padding:8px 10px}
+.carnav>b{font-size:12px;color:var(--mist);font-weight:500}
+.carnav span{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.carnav a{color:var(--sea);font-weight:700}
+.carnav em{font-style:normal;color:var(--mist)}
+.carnav .warn{color:var(--momiji)}
+.cp{font-size:11.5px;padding:1px 8px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+.navwrap{grid-column:3;margin-top:-4px;padding:0 13px 2px}
+/* 緊急聯絡 */
+.sos-top{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sosbtn{display:flex;flex-direction:column;align-items:center;padding:10px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none}
+.sosbtn.red{background:var(--momiji)}
+.sosbtn b{font-size:24px;line-height:1.1}
+.sosbtn span{font-size:12px;opacity:.85}
+.sosrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EEF2F5}
+.sosrow>div{flex:1;min-width:0}
+.sosrow b{display:block;font-weight:500;font-size:14px}
+.sosrow span{font-size:12px;color:var(--mist)}
+.sosrow a{flex:none;font-weight:700;color:var(--sea);text-decoration:none;padding:6px 10px;border-radius:10px;background:var(--paper);font-size:14px}
+.hotel.warnc{border:1.5px solid var(--momiji)}
+.hotel.warnc h5{color:var(--momiji)}
+/* custom itinerary */
+.addev{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:14px;margin:6px 0 20px;border:1.5px dashed #A9B8C5;border-radius:14px;color:var(--sea);font-weight:500;font-size:15px;background:transparent}
+.addev svg{width:18px;height:18px}
+.ev.mine .bd{border:1.5px solid var(--lemon);width:100%;text-align:left;display:block;cursor:pointer}
+.ev.mine.move .bd{background:#fff;padding:10px 13px}
+.ev.mine .dot{background:var(--lemon-soft)}
+.ev .own{display:inline-block;font-size:11px;font-weight:500;padding:0 6px;border-radius:5px;background:var(--lemon);color:var(--ink);margin-left:6px;vertical-align:2px}
+.ev .bd p.memo{white-space:pre-wrap}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.kind{display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;background:var(--paper);font-size:13.5px}
+.kind svg{width:16px;height:16px}
+.kind[aria-pressed="true"]{background:var(--ink);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field select,.field textarea{width:100%;border:0;outline:0;background:transparent;font-size:16px;padding:2px 0;resize:none}
+.field textarea{min-height:64px;line-height:1.5}
+/* cloud */
+.top .trip{gap:8px}
+.sync{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#AFC0CF;white-space:nowrap}
+.sync i{width:7px;height:7px;border-radius:50%;background:#7D8B98}
+.sync.ok i{background:#5CC59A}
+.sync.wait i{background:var(--lemon)}
+.sync.off i{background:#E07A63}
+.gate{position:fixed;inset:0;z-index:80;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px}
+.gate[hidden]{display:none}
+.gate-in{width:100%;max-width:360px}
+.gate-ic{width:44px;height:44px;color:var(--lemon)}
+.gate h2{font-family:var(--display);font-size:30px;margin:10px 0 6px}
+.gate p{color:#AFC0CF;margin:0 0 22px;font-size:14.5px}
+.gate label{display:block;font-size:13px;color:#AFC0CF;margin-bottom:6px}
+.gate input{width:100%;font-size:18px;padding:13px 14px;border-radius:12px;border:1px solid #3B5270;background:#24384F;color:#fff;outline:0}
+.gate input:focus{border-color:var(--lemon)}
+.gate .err{color:#F2A08E}
+.gate .primary{width:100%;background:var(--lemon);color:var(--ink);margin-top:4px}
+.gate .primary:disabled{background:#8C8E66;color:#2b2b2b}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + var(--safe-b));z-index:90;background:var(--ink);color:#fff;font-size:14px;padding:10px 16px;border-radius:12px;max-width:calc(100% - 32px);box-shadow:0 6px 18px rgba(27,43,62,.25)}
+.toast[hidden]{display:none}
+.share{width:100%;margin-top:10px;padding:10px;border-radius:12px;background:var(--paper);font-size:14px;font-weight:500}
+/* currency */
+.total{display:block}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trow2{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:2px}
+.curtog{display:flex;background:#2C4059;border-radius:999px;padding:3px}
+.curtog button{font-size:12.5px;color:#C5D2DD;padding:4px 11px;border-radius:999px}
+.curtog button[aria-pressed="true"]{background:var(--lemon);color:var(--ink);font-weight:700}
+.curpick{display:flex;background:var(--paper);border-radius:999px;padding:3px}
+.curpick button{font-size:13px;padding:4px 12px;border-radius:999px;color:var(--mist)}
+.curpick button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:700}
+.convnote{font-size:12.5px;color:var(--mist);margin:0 2px 4px}
+.exp .amt .orig{display:block;font-size:11.5px;color:var(--mist)}
+.exp .amt .orig.twd{display:inline-block;background:var(--lemon-soft);color:var(--ink);padding:0 6px;border-radius:5px;margin:2px 0}
+.psum .v+.v{font-size:14px;margin-top:2px}
+.subh{font-size:13px;font-weight:700;color:var(--sea);margin:10px 0 2px;padding-top:8px;border-top:1px solid #EEF2F5}
+.subh:first-of-type{border-top:0;margin-top:0;padding-top:0}
+/* fees */
+#page-split{padding-bottom:72px}
+.fbar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#EEF2F5;margin-top:6px;gap:1.5px}
+.fbar i{display:block;height:100%}
+.fbar.big{height:12px;border-radius:6px;margin:4px 0 12px;gap:2px}
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:12.5px;color:var(--mist)}
+.legend i,.fgrp i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0}
+.legend b{display:block;color:var(--ink);font-size:15px;margin-top:2px}
+.fee{background:#fff;border-radius:14px;margin-bottom:8px}
+.fee summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.fee summary::-webkit-details-marker{display:none}
+.fee .n{flex:1;min-width:0}
+.fee .n b{font-weight:500;margin-right:6px}
+.ftag{display:inline-block;font-size:11px;padding:0 6px;border-radius:5px;background:var(--paper);color:var(--mist);margin-right:4px;vertical-align:1px}
+.fee .tot{font-weight:700;font-size:16px}
+.fee .chev{width:16px;height:16px;color:var(--mist);transition:transform .15s}
+.fee[open] .chev{transform:rotate(180deg)}
+.fd{padding:2px 14px 12px 60px;font-size:13.5px}
+.fgrp{display:flex;align-items:center;padding:8px 0 4px;font-weight:500;border-top:1px solid #EEF2F5}
+.fgrp:first-child{border-top:0}
+.fgrp b,.fline b,.fsum b{margin-left:auto;font-weight:500}
+.fline{display:flex;gap:8px;padding:2px 0 2px 14px;color:var(--mist);font-size:12.5px}
+.fline span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fline b{color:var(--ink);font-weight:400}
+.fsum{display:flex;padding-top:8px;margin-top:6px;border-top:1.5px solid var(--ink);font-weight:700}
+.fsum b{font-weight:700}
+.muted{color:var(--mist);font-weight:400}
+.fnote{font-size:12.5px;color:var(--mist);margin:12px 4px 0;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="trip"><span>2027 廣島・瀨戶內員旅</span><span class="sync" id="sync" role="status" aria-live="polite"><i></i><b>連線中</b></span></div>
+    <h1 id="pageTitle">分攤</h1>
+  </header>
+
+  <!-- ================= 分攤 ================= -->
+  <main class="page on" id="page-split">
+    <div id="splitBody"></div>
+  </main>
+
+  <!-- ================= 行程 ================= -->
+  <main class="page" id="page-trip">
+    <div class="stubs" id="stubs" role="toolbar" aria-label="選擇日期"></div>
+    <div id="tripBody"></div>
+  </main>
+
+  <button class="fab" id="fab" aria-label="記一筆支出">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>記一筆
+  </button>
+
+  <nav class="nav" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="split">
+      <span class="pip"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+      分攤
+    </button>
+    <button role="tab" aria-selected="false" data-tab="trip">
+      <span class="pip"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M6 7v13M18 7v13M3 4.5c3 1 15 1 18 0M9 7v4M15 7v4"/></svg>
+      行程
+    </button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+
+<!-- 團體代碼 -->
+<section class="gate" id="gate" hidden>
+  <div class="gate-in">
+    <svg class="gate-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M6 7v13M18 7v13M3 4.5c3 1 15 1 18 0M9 7v4M15 7v4"/></svg>
+    <h2>2027 廣島員旅</h2>
+    <p>輸入團體代碼，就能和大家一起記帳、看行程。只需要輸入一次。</p>
+    <form id="gateForm">
+      <label for="gateIn">團體代碼</label>
+      <input id="gateIn" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：統編" required>
+      <div class="err" id="gateErr"></div>
+      <button class="primary" id="gateBtn" type="submit">進入</button>
+    </form>
+  </div>
+</section>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<!-- expense sheet -->
+<section class="sheet" id="expSheet" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+  <div class="grab"></div>
+  <h2><span id="expTitle">記一筆</span><button id="expClose">取消</button></h2>
+  <div class="field amount">
+    <div class="rowhead"><label for="fAmt" style="margin:0">金額</label>
+      <div class="curpick" role="group" aria-label="幣別"><button data-fc="JPY" aria-pressed="true">¥ 日圓</button><button data-fc="TWD" aria-pressed="false">NT$ 台幣</button></div></div>
+    <div class="row"><span class="cur" id="fCurSym">¥</span><input id="fAmt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+  </div>
+  <div class="field">
+    <label for="fName">名稱（選填）</label>
+    <input id="fName" type="text" placeholder="例：尾道午餐、宮島纜車" maxlength="40">
+    <div class="quick" role="group" aria-label="快速填入名稱">
+      <button type="button" data-q="加油"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M7 8h5M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>加油</button>
+      <button type="button" data-q="停車"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/></svg>停車</button>
+      <button type="button" data-q="過路費"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6M2 20h20"/></svg>過路費</button>
+    </div>
+  </div>
+  <div class="field">
+    <label for="fTime">日期時間</label>
+    <input id="fTime" type="datetime-local">
+  </div>
+  <div class="field">
+    <div class="rowhead"><span class="lab">誰付錢</span></div>
+    <div class="people" id="payerGrid"></div>
+  </div>
+  <div class="field">
+    <div class="rowhead"><span class="lab" id="memLab">分給誰</span><span><button class="mini" id="allBtn">全選</button><button class="mini" id="noneBtn">清除</button></span></div>
+    <div class="people" id="memberGrid"></div>
+    <div class="share-note" id="shareNote"></div>
+  </div>
+  <div class="err" id="fErr"></div>
+  <div class="actions">
+    <button class="danger" id="delBtn" hidden>刪除</button>
+    <button class="primary" id="saveBtn">儲存</button>
+  </div>
+</section>
+
+<!-- itinerary sheet -->
+<section class="sheet" id="evSheet" role="dialog" aria-modal="true" aria-labelledby="evTitle">
+  <div class="grab"></div>
+  <h2><span id="evTitle">新增行程</span><button id="evClose">取消</button></h2>
+  <div class="field">
+    <label for="eTitle">標題</label>
+    <input id="eTitle" type="text" placeholder="例：尾道拉麵、Outlet 購物" maxlength="40">
+  </div>
+  <div class="field">
+    <label for="eDay">日期</label>
+    <select id="eDay"></select>
+  </div>
+  <div class="two">
+    <div class="field"><label for="eStart">開始時間（選填）</label><input id="eStart" type="time"></div>
+    <div class="field"><label for="eEnd">結束時間（選填）</label><input id="eEnd" type="time"></div>
+  </div>
+  <div class="field">
+    <div class="rowhead"><span class="lab">類型</span></div>
+    <div class="kinds" id="eKinds"></div>
+  </div>
+  <div class="field">
+    <label for="eMemo">備註（選填）</label>
+    <textarea id="eMemo" placeholder="地址、費用、集合地點⋯⋯" maxlength="300"></textarea>
+  </div>
+  <div class="field">
+    <label for="eLink">連結（選填）</label>
+    <input id="eLink" type="url" inputmode="url" placeholder="Google 地圖或官網網址">
+  </div>
+  <div class="err" id="eErr"></div>
+  <div class="actions">
+    <button class="danger" id="eDel" hidden>刪除</button>
+    <button class="neutral" id="eReset" hidden>還原</button>
+    <button class="primary" id="eSave">儲存</button>
+  </div>
+</section>
+
+<!-- person filter sheet -->
+<section class="sheet" id="personSheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="grab"></div>
+  <h2><span id="pTitle">看誰的帳</span><button id="pClose">關閉</button></h2>
+  <div class="field">
+    <div class="rowhead"><span class="lab">選一位成員，只顯示他付過或有分攤的紀錄</span><button class="mini" id="pAll">顯示全部</button></div>
+    <div class="people" id="filterGrid"></div>
+  </div>
+</section>
+
+<script>
+/* =========================================================
+   成員（來源：員旅簡易資訊）
+   ========================================================= */
+const PEOPLE = [
+  {id:"james",   name:"James",          ab:"JM", c:"#2A4C73"},
+  {id:"jaden",   name:"Jaden",          ab:"JD", c:"#2B7A6C"},
+  {id:"jason",   name:"Jason",          ab:"JS", c:"#8A5A2B"},
+  {id:"ethan",   name:"Ethan",          ab:"ET", c:"#5B4B8A"},
+  {id:"chinwei", name:"Chinwei",        ab:"CW", c:"#BE3F2A"},
+  {id:"nathan",  name:"Nathan",         ab:"NA", c:"#3E7CA6"},
+  {id:"yuting",  name:"Yuting",         ab:"YT", c:"#7A8A2E"},
+  {id:"jimmy",   name:"Jimmy",          ab:"JI", c:"#A3456E"},
+  {id:"jimmyf",  name:"Jimmy 朋友",     ab:"JI+",c:"#C2678F"},
+  {id:"vito",    name:"Vito",           ab:"VI", c:"#2F6B4F"},
+  {id:"jerry",   name:"Jerry",          ab:"JE", c:"#B5762A"},
+  {id:"evan",    name:"Evan",           ab:"EV", c:"#1F5C8C"},
+  {id:"evanf",   name:"Evan 朋友",      ab:"EV+",c:"#4F86B5"},
+  {id:"wayne",   name:"Wayne",          ab:"WA", c:"#6B4A3A"},
+  {id:"waynef",  name:"Wayne 朋友",     ab:"WA+",c:"#9A6E5B"},
+];
+const P = Object.fromEntries(PEOPLE.map(p=>[p.id,p]));
+const WEEK = ["日","一","二","三","四","五","六"];
+
+/* =========================================================
+   storage
+   ========================================================= */
+const KEY="hiro2027.expenses", RATEKEY="hiro2027.rate";
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let expenses = [];   // 由 Firestore 即時同步
+let rate = store.get(RATEKEY,0.21);   // 本機快取，Firestore 有值時會覆蓋
+const ui = {tab:"split", view:"list", fDate:"all", fPerson:"all", day:"ov"};
+
+/* =========================================================
+   helpers
+   ========================================================= */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yen = n=>"¥"+Math.round(n).toLocaleString("ja-JP");
+const pad = n=>String(n).padStart(2,"0");
+const nowLocal = ()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const dKey = ts=>ts.slice(0,10);
+const dLabel = key=>{const d=new Date(key+"T00:00");return {md:`${d.getMonth()+1}/${d.getDate()}`, wk:WEEK[d.getDay()], y:d.getFullYear()}};
+/* 現在時間（網址加 ?now=2027-01-06T08:00 可以模擬旅途中的時間來測試） */
+const NOW_SHIFT=(()=>{const m=location.search.match(/[?&]now=([^&]+)/);if(!m)return 0;const d=new Date(decodeURIComponent(m[1]));return isNaN(d)?0:d.getTime()-Date.now()})();
+const nowDate=()=>new Date(Date.now()+NOW_SHIFT);
+const todayKey=()=>{const d=nowDate();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const nowHM=()=>{const d=nowDate();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const av = (id,cls="")=>{const p=P[id]||{ab:"?",c:"#999",name:id};return `<span class="av ${cls}" style="background:${p.c}" aria-hidden="true">${esc(p.ab)}</span>`};
+/* 雲端：實際寫入由底部的 Firebase 模組提供 */
+const Cloud={ready:false,code:null,put:null,del:null,setRate:null};
+let toastT;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+/* ---------- 離線佇列：還沒連上雲端時先存在這支手機，連上後依序上傳 ---------- */
+const QKEY="hiro2027.pending", CACHEKEY="hiro2027.cache";
+let queue=store.get(QKEY,[]);
+const saveQ=()=>store.set(QKEY,queue);
+const qCount=()=>queue.length;
+function applyQueue(list,coll){
+  let out=list.slice();
+  queue.filter(q=>q.coll===coll).forEach(q=>{
+    out=out.filter(x=>x.id!==q.id);
+    if(q.op==="put") out.push({id:q.id,...q.data});
+  });
+  return out;
+}
+function sendOp(q){
+  const p=q.op==="put"?Cloud.put(q.coll,q.id,q.data):q.op==="del"?Cloud.del(q.coll,q.id):Cloud.setRate(q.data);
+  return p.then(()=>{queue=queue.filter(x=>x.key!==q.key);saveQ();showOffline()},
+    e=>{if(e&&e.code==="permission-denied"){toast(q.coll==="expenses"?"團體代碼無效，資料先留在手機裡":"雲端拒絕了這筆資料，可能是 Firebase 規則不是最新版，資料先留在手機裡")} else toast("上傳失敗，稍後會再試："+(e&&e.message||e))});
+}
+function enqueue(op,coll,id,data){
+  /* 同一筆資料只留最後一次的動作 */
+  queue=queue.filter(x=>!(x.coll===coll&&x.id===id));
+  const q={key:Date.now().toString(36)+Math.random().toString(36).slice(2,5),op,coll,id,data};
+  queue.push(q);saveQ();
+  if(Cloud.ready) sendOp(q);
+  else {toast("目前沒連上雲端，已先存在這支手機，連上後會自動上傳");showOffline()}
+}
+function flushQueue(){
+  if(!Cloud.ready||!queue.length) return;
+  const n=queue.length;
+  queue.slice().forEach(sendOp);
+  toast(`已連上雲端，正在上傳 ${n} 筆離線紀錄`);
+}
+function showOffline(){
+  if(Cloud.ready) return;
+  const n=qCount();
+  App.setStatus("off",n?`未連線・${n} 筆待上傳`:"未連線");
+}
+function cloudPut(coll,rec){const {id,...data}=rec;enqueue("put",coll,id,data)}
+function cloudDel(coll,id){enqueue("del",coll,id,null)}
+
+/* ---------- 幣別 ---------- */
+const CURKEY="hiro2027.cur";
+ui.cur=store.get(CURKEY,"orig");             // orig＝各筆原幣、JPY＝全換日圓、TWD＝全換台幣
+const CNAME={JPY:"日圓",TWD:"台幣"}, CSYM={JPY:"¥",TWD:"NT$"};
+const curOf=e=>e.cur||"JPY";
+/* 金額到小數點後一位：整數不顯示小數，有小數就顯示一位（例：¥6.7） */
+const r1=n=>Math.round((n+Number.EPSILON)*10)/10;
+const r2=r1;
+const numStr=(n,loc)=>{const v=r1(n);return Number.isInteger(v)?v.toLocaleString(loc):v.toLocaleString(loc,{minimumFractionDigits:1,maximumFractionDigits:1})};
+const fmt=(n,c)=>c==="JPY"?"¥"+numStr(n,"ja-JP"):"NT$"+numStr(n,"en-US");
+const fmtS=(n,c)=>(r2(n)>=0?"+":"−")+fmt(Math.abs(n),c);
+const conv=(n,from,to)=>from===to?n:(from==="JPY"?n*rate:n/rate);
+const other=c=>c==="JPY"?"TWD":"JPY";
+const bigMoney=(n,c)=>`<small>${CSYM[c]}</small>${fmt(n,c).replace(CSYM[c],"")}`;
+const curs=list=>["JPY","TWD"].filter(c=>list.some(e=>curOf(e)===c));
+/* 把一組支出依幣別加總 */
+const bucket=list=>{const b={JPY:0,TWD:0};list.forEach(e=>b[curOf(e)]+=e.amount);return b};
+/* 依目前切換顯示一個「各幣別金額」：原幣時分開列，換算時合併 */
+function showB(b,sep=" ＋ ",keep){
+  if(ui.cur!=="orig") return fmt(conv(b.JPY,"JPY",ui.cur)+conv(b.TWD,"TWD",ui.cur),ui.cur);
+  const cs=keep||["JPY","TWD"].filter(c=>b[c]);
+  return (cs.length?cs:["JPY"]).map(c=>fmt(b[c],c)).join(sep);
+}
+
+/* target 有值：全部換成該幣別；否則只算 cur 那個幣別的支出 */
+/* 每人分攤＝金額 ÷ 人數，四捨五入到小數點後一位，所有人一樣（例：100 ÷ 15 → 每人 6.7）。
+   付錢的人收回的是「大家分攤的加總」（6.7 × 15 = 100.5），所以 diff 用 credit 算；paid 仍是實際付的金額。
+   內部用「角」（0.1）為單位的整數計算，避免小數誤差。 */
+const shareOf=(amt,k)=>Math.round(amt*10/k)/10;
+function balances(list,target,only){
+  const c={};const z=()=>({paid:0,credit:0,owed:0});PEOPLE.forEach(p=>c[p.id]=z());
+  list.forEach(e=>{
+    if(only&&curOf(e)!==only) return;
+    const amt=target?conv(e.amount,curOf(e),target):e.amount;
+    const k=e.members.length,sh=Math.round(amt*10/k);
+    if(!c[e.payer]) c[e.payer]=z();
+    c[e.payer].paid+=amt*10;
+    c[e.payer].credit+=sh*k;
+    e.members.forEach(m=>{if(!c[m])c[m]=z();c[m].owed+=sh});
+  });
+  const b={};Object.keys(c).forEach(id=>{const x=c[id];b[id]={paid:x.paid/10,owed:x.owed/10,diff:(x.credit-x.owed)/10}});
+  return b;
+}
+function settle(b){
+  const cred=[],debt=[];
+  Object.entries(b).forEach(([id,v])=>{const n=Math.round(v.diff*10);if(n>0)cred.push({id,n});else if(n<0)debt.push({id,n:-n})});
+  cred.sort((a,c)=>c.n-a.n);debt.sort((a,c)=>c.n-a.n);
+  const out=[];let i=0,j=0;
+  while(i<debt.length&&j<cred.length){
+    const x=Math.min(debt[i].n,cred[j].n);
+    if(x>0)out.push({from:debt[i].id,to:cred[j].id,amt:x/10});
+    debt[i].n-=x;cred[j].n-=x;
+    if(debt[i].n<=0)i++; if(cred[j].n<=0)j++;
+  }
+  return out;
+}
+/* 結算要分幾本帳：原幣時每個幣別各一本，換算時只有一本 */
+function ledgers(){
+  if(ui.cur!=="orig") return [{c:ui.cur,b:balances(expenses,ui.cur)}];
+  return curs(expenses).map(c=>({c,b:balances(expenses,null,c)}));
+}
+
+/* =========================================================
+   分攤 page
+   ========================================================= */
+function filtered(){
+  return expenses
+    .filter(e=>ui.fDate==="all"||dKey(e.ts)===ui.fDate)
+    .filter(e=>ui.fPerson==="all"||e.payer===ui.fPerson||e.members.includes(ui.fPerson))
+    .sort((a,b)=>b.ts.localeCompare(a.ts));
+}
+
+function curToggle(){
+  const opts=[["orig","原幣"],["JPY","日圓"],["TWD","台幣"]];
+  return `<div class="curtog" role="group" aria-label="金額顯示幣別">${opts.map(([v,t])=>`<button aria-pressed="${ui.cur===v}" data-cur="${v}">${t}</button>`).join("")}</div>`;
+}
+
+function renderSplit(){
+  const dates=[...new Set(expenses.map(e=>dKey(e.ts)))].sort();
+  if(ui.fDate!=="all"&&!dates.includes(ui.fDate)) ui.fDate="all";
+  const isFees=ui.view==="fees";
+  const B=bucket(expenses);
+
+  let top;
+  if(isFees){
+    const all=FEES_TOTAL().all;
+    top=`<div class="trow"><span class="lbl">機酒交通　全團合計</span>${curToggle()}</div>
+      <div class="trow2"><div class="big num">${ui.cur==="JPY"?bigMoney(all/rate,"JPY"):bigMoney(all,"TWD")}</div>
+      <div class="side num"><b>${PEOPLE.length}</b> 人<br>人均 <b>${feeMoney(all/PEOPLE.length)}</b></div></div>`;
+  } else {
+    let big,sub;
+    if(ui.cur==="orig"){
+      const main=B.JPY||!B.TWD?"JPY":"TWD";
+      big=bigMoney(B[main],main);
+      sub=B.JPY&&B.TWD?`＋ <b>${fmt(B.TWD,"TWD")}</b>`:`≈ <b>${fmt(conv(B[main],main,other(main)),other(main))}</b>`;
+    } else {
+      const t=ui.cur, sum=conv(B.JPY,"JPY",t)+conv(B.TWD,"TWD",t);
+      big=bigMoney(sum,t); sub=`≈ <b>${fmt(conv(sum,t,other(t)),other(t))}</b>`;
+    }
+    top=`<div class="trow"><span class="lbl">全團總支出</span>${curToggle()}</div>
+      <div class="trow2"><div class="big num">${big}</div><div class="side num"><b>${expenses.length}</b> 筆<br>${sub}</div></div>`;
+  }
+  let h=`<div class="total-wrap"><div class="total">${top}</div></div>`;
+
+  h+=`<div class="seg" role="group" aria-label="檢視方式">
+    <button aria-pressed="${ui.view==="list"}" data-view="list">明細</button>
+    <button aria-pressed="${ui.view==="settle"}" data-view="settle">結算</button>
+    <button aria-pressed="${isFees}" data-view="fees">機酒交通</button>
+  </div>`;
+
+  if(isFees){
+    h+=renderFees();
+  } else if(!expenses.length){
+    h+=`<div class="empty-state">
+      <svg viewBox="0 0 72 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="10" width="44" height="52" rx="5"/><path d="M24 24h24M24 33h24M24 42h14"/><circle cx="52" cy="52" r="11" fill="#F3C623" stroke="#1B2B3E"/><path d="M52 47v10M47 52h10" stroke="#1B2B3E"/></svg>
+      <h3>還沒有任何支出</h3>
+      <div>按右下角「記一筆」，輸入金額、誰付錢、分給誰，系統會自動算出每個人該付多少。記下的每一筆，全團都會同步看到。</div>
+    </div>`;
+  } else if(ui.view==="list"){
+    const fp=ui.fPerson!=="all"?P[ui.fPerson]:null;
+    h+=`<div class="filters"><div class="chiprow">
+      <div class="chips" role="group" aria-label="依日期篩選">
+        <button class="chip" aria-pressed="${ui.fDate==="all"}" data-date="all">全部日期</button>
+        ${dates.map(k=>{const l=dLabel(k);return `<button class="chip num" aria-pressed="${ui.fDate===k}" data-date="${k}">${l.md}<span class="wk">${l.wk}</span></button>`}).join("")}
+      </div>
+      <button class="memchip" id="openPerson" aria-pressed="${!!fp}" aria-label="依成員篩選">
+        ${fp?av(fp.id):`<span class="pp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4-.3 4.2 1.3 4.6 4.3"/></svg></span>`}
+        <span>${fp?esc(fp.name):"成員"}</span>
+      </button>
+    </div></div>`;
+    if(ui.cur!=="orig") h+=`<p class="convnote num">台幣、日圓都換算成${CNAME[ui.cur]}顯示，匯率 1 日圓 = NT$${rate}（可在「結算」修改）</p>`;
+
+    const list=filtered();
+    if(fp){
+      const cs=curs(list);
+      if(ui.cur!=="orig"){
+        const b=balances(list,ui.cur)[fp.id]||{paid:0,owed:0,diff:0}, diff=b.diff;
+        h+=`<div class="psum num">
+          <div><div class="k">他付了</div><div class="v">${fmt(b.paid,ui.cur)}</div></div>
+          <div><div class="k">他該分攤</div><div class="v">${fmt(b.owed,ui.cur)}</div></div>
+          <div><div class="k">${diff>=0?"應收回":"應補給別人"}</div><div class="v ${diff>=0?"pos":"neg"}">${fmt(Math.abs(diff),ui.cur)}</div></div>
+        </div>`;
+      } else {
+        const per=(cs.length?cs:["JPY"]).map(c=>({c,...(balances(list,null,c)[fp.id]||{paid:0,owed:0})}));
+        const col=f=>per.map(x=>f(x)).join("");
+        h+=`<div class="psum num">
+          <div><div class="k">他付了</div>${col(x=>`<div class="v">${fmt(x.paid,x.c)}</div>`)}</div>
+          <div><div class="k">他該分攤</div>${col(x=>`<div class="v">${fmt(x.owed,x.c)}</div>`)}</div>
+          <div><div class="k">收支差額</div>${col(x=>{const d=x.diff;return `<div class="v ${d>=0?"pos":"neg"}">${fmtS(d,x.c)}</div>`})}</div>
+        </div>`;
+      }
+    }
+    if(!list.length){
+      h+=`<div class="empty-state"><h3>這個條件下沒有紀錄</h3><div>換個日期或成員試試。</div></div>`;
+    }
+    let cur="";
+    list.forEach(e=>{
+      const k=dKey(e.ts);
+      if(k!==cur){
+        cur=k;const l=dLabel(k);
+        h+=`<div class="dayhead"><h3>${l.md}（${l.wk}）</h3><span class="num">${showB(bucket(list.filter(x=>dKey(x.ts)===k)))}</span></div>`;
+      }
+      const c0=curOf(e), c=ui.cur==="orig"?c0:ui.cur, amt=conv(e.amount,c0,c), share=shareOf(amt,e.members.length);
+      const shown=e.members.slice(0,7);
+      h+=`<div class="swipe"><button class="swipe-del" data-del="${e.id}" tabindex="-1" aria-label="刪除這筆">刪除</button><button class="exp" data-id="${e.id}">
+        ${av(e.payer)}
+        <div class="main">
+          <div class="title ${e.title?"":"empty"}">${e.title?esc(e.title):"未命名支出"}</div>
+          <div class="meta num">${e.ts.slice(11,16)}　${esc(P[e.payer]?.name||e.payer)} 先付，${e.members.length===PEOPLE.length?"全員":e.members.length+" 人"}平分</div>
+          <div class="stack">${shown.map(m=>av(m)).join("")}${e.members.length>7?`<span class="more">+${e.members.length-7}</span>`:""}</div>
+        </div>
+        <div class="amt num"><b>${c!==c0?"≈":""}${fmt(amt,c)}</b>
+          ${c!==c0?`<span class="orig">原 ${fmt(e.amount,c0)}</span>`:(c0==="TWD"&&ui.cur==="orig"?`<span class="orig twd">台幣</span>`:"")}
+          ${fp&&e.members.includes(fp.id)?`<span class="mine">他分攤 ${fmt(share,c)}</span>`:`<span>每人 ${fmt(share,c)}</span>`}
+        </div>
+      </button></div>`;
+    });
+  } else {
+    const L=ledgers(), multi=L.length>1;
+    h+=`<div class="card"><h4>建議轉帳</h4>
+      <div class="hint">${ui.cur==="orig"?(multi?"日圓、台幣的支出各自結算":"用最少的轉帳次數把帳結清"):`全部換算成${CNAME[ui.cur]}後一起結算`}</div>`;
+    let any=false;
+    L.forEach(({c,b})=>{
+      const xs=settle(b); if(xs.length) any=true;
+      if(multi) h+=`<div class="subh">${CNAME[c]}帳</div>`;
+      h+=xs.length?xs.map(x=>`<div class="xfer num">${av(x.from)}<span>${esc(P[x.from].name)}</span><span class="arr">付給</span>${av(x.to)}<span>${esc(P[x.to].name)}</span><span class="m">${fmt(x.amt,c)}</span></div>`).join(""):`<div class="hint" style="margin:0">沒有需要轉帳的款項。</div>`;
+    });
+    if(any) h+=`<button class="copy" id="copyBtn">複製結算文字，貼到群組</button>`;
+    h+=`<button class="copy" id="xlsBtn">匯出 Excel（明細＋結算）</button>`;
+    h+=`</div>`;
+    L.forEach(({c,b})=>{
+      const rows=PEOPLE.map(p=>({p,...b[p.id],d:b[p.id].diff})).filter(r=>r.paid||r.owed).sort((a,x)=>x.d-a.d);
+      const maxAbs=Math.max(1,...rows.map(r=>Math.abs(r.d)));
+      h+=`<div class="card">
+        <h4>每人收支${multi?`（${CNAME[c]}）`:""}</h4>
+        <div class="hint">綠色代表要收回，紅色代表要補錢。每人分攤取到小數點後一位，付錢的人收回大家分攤的加總</div>
+        ${rows.map(r=>{
+          const w=Math.abs(r.d)/maxAbs*50;
+          return `<div class="brow num">${av(r.p.id)}
+            <div class="n"><b>${esc(r.p.name)}</b><span>付 ${fmt(r.paid,c)}　分攤 ${fmt(r.owed,c)}</span>
+            <div class="bar"><i style="background:${r.d>=0?"var(--pine)":"var(--momiji)"};${r.d>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`}"></i></div></div>
+            <div class="d ${r.d>=0?"pos":"neg"}">${fmtS(r.d,c)}</div>
+          </div>`}).join("")}
+      </div>`;
+    });
+    h+=`<div class="card"><div class="rate">匯率　1 日圓 = NT$ <input id="rateIn" type="number" step="0.001" inputmode="decimal" value="${rate}"></div>
+      <div class="hint" style="margin:6px 0 0">匯率改了會同步給全團</div>
+      <button class="share" id="shareBtn">複製分享連結（含團體代碼）</button></div>`;
+  }
+  $("#splitBody").innerHTML=h;
+
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{ui.view=b.dataset.view;renderSplit();window.scrollTo({top:0})});
+  document.querySelectorAll("[data-cur]").forEach(b=>b.onclick=()=>{ui.cur=b.dataset.cur;store.set(CURKEY,ui.cur);renderSplit()});
+  document.querySelectorAll("[data-date]").forEach(b=>b.onclick=()=>{ui.fDate=b.dataset.date;renderSplit()});
+  swOpen=null;
+  document.querySelectorAll(".exp").forEach(b=>b.onclick=()=>{if(swSuppress)return;if(swOpen){closeSwipe();return}openExp(b.dataset.id)});
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const e=expenses.find(x=>x.id===b.dataset.del);if(!e)return;
+    expenses=expenses.filter(x=>x.id!==e.id);cloudDel("expenses",e.id);
+    toast(`已刪除「${e.title||"未命名支出"}」`);renderSplit();
+  });
+  const op=$("#openPerson"); if(op) op.onclick=()=>{renderFilterGrid();openSheet("#personSheet")};
+  const ri=$("#rateIn"); if(ri) ri.onchange=()=>{const v=parseFloat(ri.value);if(v>0&&v<10){rate=v;store.set(RATEKEY,v);renderSplit();enqueue("rate","meta","settings",v)}};
+  const sb=$("#shareBtn"); if(sb) sb.onclick=()=>copyText(location.origin+location.pathname+"#g="+encodeURIComponent(Cloud.code||""),sb,"已複製分享連結");
+  const cb=$("#copyBtn"); if(cb) cb.onclick=()=>copySettle(cb);
+  const xb=$("#xlsBtn"); if(xb) xb.onclick=()=>exportXlsx(xb);
+}
+
+/* =========================================================
+   機酒交通（來源：費用統計表，單位台幣）
+   ========================================================= */
+const HOTEL_NIGHTS=[["1/5","三原","ホテルルートイン三原駅前"],["1/6","宮島口","グランヴィリオホテル宮島 和蔵"],["1/7","宮島口","Livemax Resort Aki-Miyajima"],["1/8","廣島","広島ワシントンホテル"]];
+const STD=[1230,4256,1264,1214], CAR9=2645.44, CAR10=3422.354286;
+const FEES={
+  james:  {hotel:[1670,3991,1264,1214],flight:null,car:CAR9,flightNote:"表中未填",room:"單人房"},
+  jaden:  {hotel:STD,flight:15545,car:CAR10},
+  jason:  {hotel:STD,flight:15545,car:CAR10},
+  ethan:  {hotel:STD,flight:14123,car:CAR9},
+  chinwei:{hotel:STD,flight:14123,car:CAR9},
+  nathan: {hotel:STD,flight:15545,car:CAR10},
+  yuting: {hotel:STD,flight:14123,car:CAR9},
+  jimmy:  {hotel:STD,flight:15545,car:CAR10},
+  jimmyf: {hotel:STD,flight:15545,car:CAR10},
+  vito:   {hotel:STD,flight:15545,car:CAR10},
+  jerry:  {hotel:STD,flight:null,car:CAR10,flightNote:"自行訂票"},
+  evan:   {hotel:STD,flight:null,car:CAR9,flightNote:"自行訂票"},
+  evanf:  {hotel:STD,flight:null,car:CAR9,flightNote:"自行訂票"},
+  wayne:  {hotel:STD,flight:14123,car:CAR9},
+  waynef: {hotel:STD,flight:14123,car:CAR9},
+};
+const nt=n=>ui.cur==="JPY"?fmt(n/rate,"JPY"):fmt(n,"TWD");
+const feeMoney=nt;
+const feeOf=id=>{const f=FEES[id];const hotel=f.hotel.reduce((a,b)=>a+b,0);return {...f,hotelSum:hotel,total:hotel+(f.flight||0)+f.car}};
+function FEES_TOTAL(){
+  let hotel=0,flight=0,car=0;
+  PEOPLE.forEach(p=>{const f=feeOf(p.id);hotel+=f.hotelSum;flight+=f.flight||0;car+=f.car});
+  return {hotel,flight,car,all:hotel+flight+car};
+}
+const FC={hotel:"var(--sea)",flight:"var(--lemon)",car:"var(--pine)"};
+function stackBar(f,max){
+  const w=v=>(v/max*100).toFixed(2)+"%";
+  return `<div class="fbar" aria-hidden="true"><i style="width:${w(f.hotelSum)};background:${FC.hotel}"></i><i style="width:${w(f.flight||0)};background:${FC.flight}"></i><i style="width:${w(f.car)};background:${FC.car}"></i></div>`;
+}
+function renderFees(){
+  const T=FEES_TOTAL();
+  const fp=ui.fPerson!=="all"?P[ui.fPerson]:null;
+  const list=fp?[fp]:PEOPLE;
+  const max=Math.max(...PEOPLE.map(p=>feeOf(p.id).total));
+  let h=`<div class="filters">
+    <button class="person-pick" id="openPerson" style="margin-top:0">
+      ${fp?av(fp.id):`<span class="av" style="background:#C3CDD5">全</span>`}
+      <span class="t">${fp?esc(fp.name):"全部成員"} <span>${fp?"的機酒交通":"・點此篩選人名"}</span></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+  </div>`;
+  if(!fp){
+    h+=`<div class="card">
+      <h4>全團費用組成</h4>
+      <div class="fbar big" aria-hidden="true"><i style="width:${T.hotel/T.all*100}%;background:${FC.hotel}"></i><i style="width:${T.flight/T.all*100}%;background:${FC.flight}"></i><i style="width:${T.car/T.all*100}%;background:${FC.car}"></i></div>
+      <div class="legend num">
+        <div><i style="background:${FC.hotel}"></i>住宿<b>${nt(T.hotel)}</b></div>
+        <div><i style="background:${FC.flight}"></i>機票<b>${nt(T.flight)}</b></div>
+        <div><i style="background:${FC.car}"></i>租車<b>${nt(T.car)}</b></div>
+      </div>
+    </div>`;
+  }
+  list.forEach(p=>{
+    const f=feeOf(p.id);
+    const tags=[];
+    if(f.room) tags.push(f.room);
+    if(f.car===CAR10) tags.push("租車至 1/10");
+    if(f.flightNote==="自行訂票") tags.push("自行訂票");
+    h+=`<details class="fee"${fp?" open":""}>
+      <summary>
+        ${av(p.id)}
+        <div class="n"><b>${esc(p.name)}</b>${tags.map(t=>`<span class="ftag">${t}</span>`).join("")}${stackBar(f,max)}</div>
+        <div class="tot num">${nt(f.total)}</div>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <div class="fd num">
+        <div class="fgrp"><i style="background:${FC.hotel}"></i>住宿 4 晚<b>${nt(f.hotelSum)}</b></div>
+        ${HOTEL_NIGHTS.map((n,i)=>`<div class="fline"><span>${n[0]}　${esc(n[2])}</span><b>${nt(f.hotel[i])}</b></div>`).join("")}
+        <div class="fgrp"><i style="background:${FC.flight}"></i>機票<b>${f.flight?nt(f.flight):`<span class="muted">${f.flightNote}</span>`}</b></div>
+        <div class="fgrp"><i style="background:${FC.car}"></i>租車　${f.car===CAR10?"1/5–1/10":"1/5–1/9"}<b>${nt(f.car)}</b></div>
+        <div class="fsum">合計<b>${nt(f.total)}</b></div>
+      </div>
+    </details>`;
+  });
+  h+=`<p class="fnote">數字取自 Excel「費用統計表」，原為台幣${ui.cur==="JPY"?`，目前以 1 日圓 = NT$${rate} 換算成日圓`:""}，金額四捨五入。不含油錢與 ETC（每人約 ${nt(500)}），也不含「明細」裡記的旅途支出。</p>`;
+  return h;
+}
+
+function copySettle(btn){
+  const L=ledgers();
+  let txt="【2027 廣島員旅 結算】";
+  if(ui.cur!=="orig") txt+=`\n（全部換算成${CNAME[ui.cur]}，1 日圓 = NT$${rate}）`;
+  L.forEach(({c,b})=>{
+    const xs=settle(b); if(!xs.length) return;
+    if(L.length>1) txt+=`\n\n${CNAME[c]}帳`;
+    txt+="\n"+xs.map(x=>`${P[x.from].name} → ${P[x.to].name}　${fmt(x.amt,c)}`).join("\n");
+  });
+  copyText(txt,btn,"已複製");
+}
+/* ---------- 匯出 Excel ---------- */
+const XLSX_URL="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+function loadXlsx(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=XLSX_URL;sc.onload=()=>res(window.XLSX);sc.onerror=rej;document.head.appendChild(sc)});
+}
+function exportRows(){
+  const list=expenses.slice().sort((a,b)=>a.ts.localeCompare(b.ts));
+  const detail=[["日期","時間","名稱","幣別","金額","付款人","分攤人數","分攤成員","每人金額","換算台幣"]];
+  list.forEach(e=>{const c=curOf(e);detail.push([e.ts.slice(0,10),e.ts.slice(11,16),e.title||"未命名支出",CNAME[c],e.amount,P[e.payer]?.name||e.payer,e.members.length,e.members.map(m=>P[m]?.name||m).join("、"),shareOf(e.amount,e.members.length),r2(conv(e.amount,c,"TWD"))])});
+  const bj=balances(expenses,null,"JPY"),bt=balances(expenses,null,"TWD"),ball=balances(expenses,"TWD");
+  const per=[["成員","日圓：已付","日圓：應分攤","日圓：差額","台幣：已付","台幣：應分攤","台幣：差額","全部換算台幣差額（+收回／−補）"]];
+  PEOPLE.forEach(p=>{const r=v=>r2(v);per.push([p.name,r(bj[p.id].paid),r(bj[p.id].owed),r(bj[p.id].diff),r(bt[p.id].paid),r(bt[p.id].owed),r(bt[p.id].diff),r(ball[p.id].diff)])});
+  const xfer=[["帳本","誰付錢","付給誰","金額","幣別"]];
+  ledgers().forEach(({c,b})=>settle(b).forEach(x=>xfer.push([ui.cur==="orig"?CNAME[c]+"帳":"全部換算"+CNAME[c],P[x.from].name,P[x.to].name,x.amt,CNAME[c]])));
+  const info=[["2027 廣島員旅 帳務"],["匯出時間",nowLocal().replace("T"," ")],["匯率（1 日圓＝台幣）",rate],["支出筆數",list.length],["結算方式",ui.cur==="orig"?"日圓、台幣各自結算":"全部換算成"+CNAME[ui.cur]+"後結算"]];
+  return {detail,per,xfer,info};
+}
+function exportXlsx(btn){
+  const orig=btn.textContent;btn.textContent="準備中…";
+  const fname=`2027廣島員旅_帳務_${nowLocal().slice(0,10).replace(/-/g,"")}`;
+  const R=exportRows();
+  loadXlsx().then(X=>{
+    const wb=X.utils.book_new();
+    const add=(rows,name,w)=>{const ws=X.utils.aoa_to_sheet(rows);if(w)ws["!cols"]=w.map(x=>({wch:x}));X.utils.book_append_sheet(wb,ws,name)};
+    add(R.detail,"支出明細",[11,6,20,6,10,12,8,40,10,10]);
+    add(R.per,"每人收支",[14,12,12,12,12,12,12,22]);
+    add(R.xfer,"建議轉帳",[12,14,14,10,6]);
+    add(R.info,"說明",[22,30]);
+    X.writeFile(wb,fname+".xlsx");
+    btn.textContent="已匯出";setTimeout(()=>btn.textContent=orig,1600);
+  }).catch(()=>{
+    /* 載不到 Excel 程式庫時改存 CSV（Excel 也能開） */
+    const csv="\ufeff"+[...R.detail,[],...R.per,[],...R.xfer].map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=fname+".csv";document.body.appendChild(a);a.click();a.remove();
+    btn.textContent="已匯出 CSV";setTimeout(()=>btn.textContent=orig,1600);
+  });
+}
+function copyText(txt,btn,okMsg){
+  const orig=btn.textContent;
+  const done=()=>{btn.textContent=okMsg;setTimeout(()=>btn.textContent=orig,1600)};
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(done,()=>fallback());
+  else fallback();
+  function fallback(){const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(e){}t.remove();done()}
+}
+
+/* ---------- 支出卡片左滑露出刪除 ---------- */
+const SW_W=88;let swOpen=null,swSuppress=false;
+function closeSwipe(){if(swOpen){swOpen.style.transform="";swOpen=null}}
+(function(){
+  const body=$("#splitBody");let el=null,x0=0,y0=0,dx=0,mode=null;
+  body.addEventListener("touchstart",e=>{
+    const c=e.target.closest(".exp");
+    if(swOpen&&c!==swOpen&&!e.target.closest(".swipe-del")) closeSwipe();
+    if(!c||e.touches.length!==1){el=null;return}
+    el=c;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=c===swOpen?-SW_W:0;mode=null;
+  },{passive:true});
+  body.addEventListener("touchmove",e=>{
+    if(!el)return;
+    const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+    if(!mode){if(Math.abs(mx)<8&&Math.abs(my)<8)return;mode=Math.abs(mx)>Math.abs(my)?"h":"v"}
+    if(mode!=="h")return;
+    el.style.transition="none";
+    dx=Math.max(-SW_W-24,Math.min(0,(el===swOpen?-SW_W:0)+mx));
+    el.style.transform=`translateX(${dx}px)`;
+  },{passive:true});
+  body.addEventListener("touchend",()=>{
+    if(!el)return;el.style.transition="";
+    if(mode==="h"){
+      swSuppress=true;setTimeout(()=>swSuppress=false,350);
+      if(dx<-SW_W/2){if(swOpen&&swOpen!==el)closeSwipe();el.style.transform=`translateX(${-SW_W}px)`;swOpen=el}
+      else{el.style.transform="";if(swOpen===el)swOpen=null}
+    }
+    el=null;
+  });
+  document.addEventListener("touchstart",e=>{if(swOpen&&!e.target.closest(".swipe"))closeSwipe()},{passive:true});
+})();
+
+/* person filter */
+function renderFilterGrid(){
+  $("#filterGrid").innerHTML=PEOPLE.map(p=>`<button class="pbtn" aria-pressed="${ui.fPerson===p.id||ui.fPerson==="all"}" data-pid="${p.id}">${av(p.id)}<span>${esc(p.name)}</span></button>`).join("");
+  $("#filterGrid").querySelectorAll(".pbtn").forEach(b=>b.onclick=()=>{ui.fPerson=b.dataset.pid;closeSheets();renderSplit()});
+}
+$("#pAll").onclick=()=>{ui.fPerson="all";closeSheets();renderSplit()};
+$("#pClose").onclick=closeSheets;
+
+/* =========================================================
+   expense sheet
+   ========================================================= */
+let form={id:null,payer:null,members:new Set(),cur:"JPY"};
+function setFormCur(c){form.cur=c;$("#fCurSym").textContent=CSYM[c];document.querySelectorAll("[data-fc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fc===c));updateNote()}
+document.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>setFormCur(b.dataset.fc));
+
+function openExp(id){
+  const e=id?expenses.find(x=>x.id===id):null;
+  form={id:e?e.id:null,payer:e?e.payer:null,members:new Set(e?e.members:PEOPLE.map(p=>p.id)),cur:e?curOf(e):"JPY"};
+  $("#expTitle").textContent=e?"編輯支出":"記一筆";
+  $("#fAmt").value=e?e.amount:"";
+  $("#fName").value=e?e.title:"";
+  document.querySelectorAll("[data-q]").forEach(x=>x.setAttribute("aria-pressed",!!e&&x.dataset.q===e.title));
+  $("#fTime").value=e?e.ts:nowLocal();
+  $("#delBtn").hidden=!e;
+  $("#delBtn").textContent="刪除";$("#delBtn").dataset.armed="";
+  $("#fErr").textContent="";
+  renderPickers();
+  setFormCur(form.cur);
+  openSheet("#expSheet");
+  if(!e) setTimeout(()=>$("#fAmt").focus(),280);
+}
+function renderPickers(){
+  $("#payerGrid").innerHTML=PEOPLE.map(p=>`<button class="pbtn" aria-pressed="${form.payer===p.id}" data-pid="${p.id}">${av(p.id)}<span>${esc(p.name)}</span></button>`).join("");
+  $("#memberGrid").innerHTML=PEOPLE.map(p=>`<button class="pbtn" aria-pressed="${form.members.has(p.id)}" data-pid="${p.id}">${av(p.id)}<span>${esc(p.name)}</span></button>`).join("");
+  $("#payerGrid").querySelectorAll(".pbtn").forEach(b=>b.onclick=()=>{form.payer=b.dataset.pid;renderPickers()});
+  $("#memberGrid").querySelectorAll(".pbtn").forEach(b=>b.onclick=()=>{const id=b.dataset.pid;form.members.has(id)?form.members.delete(id):form.members.add(id);renderPickers()});
+  updateNote();
+}
+function updateNote(){
+  const amt=parseFloat($("#fAmt").value)||0, n=form.members.size;
+  $("#memLab").textContent=`分給誰（${n}/${PEOPLE.length} 人）`;
+  const c=form.cur,o=other(c);
+  $("#shareNote").innerHTML=n?`${n} 人平分，每人 <b class="num">${fmt(shareOf(amt,n),c)}</b>${amt?`（≈ ${fmt(conv(shareOf(amt,n),c,o),o)}）`:""}`:"至少選一位分攤的人";
+}
+$("#fAmt").oninput=updateNote;
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("#fName").value=b.dataset.q;document.querySelectorAll("[data-q]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+$("#fName").addEventListener("input",()=>document.querySelectorAll("[data-q]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.q===$("#fName").value.trim())));
+$("#allBtn").onclick=()=>{form.members=new Set(PEOPLE.map(p=>p.id));renderPickers()};
+$("#noneBtn").onclick=()=>{form.members=new Set();renderPickers()};
+$("#expClose").onclick=closeSheets;
+$("#saveBtn").onclick=()=>{
+  const amt=parseFloat($("#fAmt").value);
+  const err=$("#fErr");
+  if(!(amt>0)) return err.textContent="請輸入金額";
+  if(!form.payer) return err.textContent="請選擇誰付錢";
+  if(!form.members.size) return err.textContent="請至少選一位分攤的人";
+  const rec={id:form.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    title:$("#fName").value.trim(),amount:amt,cur:form.cur,ts:$("#fTime").value||nowLocal(),
+    payer:form.payer,members:PEOPLE.map(p=>p.id).filter(id=>form.members.has(id))};
+  const i=expenses.findIndex(x=>x.id===rec.id);
+  i>=0?expenses[i]=rec:expenses.push(rec);
+  cloudPut("expenses",rec);closeSheets();renderSplit();
+};
+$("#delBtn").onclick=()=>{
+  const b=$("#delBtn");
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="確定刪除？";return}
+  expenses=expenses.filter(x=>x.id!==form.id);cloudDel("expenses",form.id);closeSheets();renderSplit();
+};
+
+/* sheets */
+function openSheet(sel){$("#scrim").classList.add("on");$(sel).classList.add("on");document.body.style.overflow="hidden"}
+function closeSheets(){$("#scrim").classList.remove("on");document.querySelectorAll(".sheet").forEach(s=>s.classList.remove("on"));document.body.style.overflow=""}
+$("#scrim").onclick=closeSheets;
+/* 視窗往下拉可以關閉（內容捲到最上面時，或拉標題列） */
+document.querySelectorAll(".sheet").forEach(sh=>{
+  let y0=null,dy=0,drag=false,ok=false;
+  sh.addEventListener("touchstart",e=>{
+    if(e.touches.length!==1){y0=null;return}
+    y0=e.touches[0].clientY;dy=0;drag=false;
+    ok=sh.scrollTop<=0||!!e.target.closest(".grab,h2");
+  },{passive:true});
+  sh.addEventListener("touchmove",e=>{
+    if(y0===null)return;
+    const d=e.touches[0].clientY-y0;
+    if(!drag){
+      if(Math.abs(d)<6)return;
+      if(d>0&&ok&&(sh.scrollTop<=0||e.target.closest(".grab,h2"))){drag=true;sh.style.transition="none"}
+      else{y0=null;return}
+    }
+    dy=Math.max(0,d);sh.style.transform=`translate(-50%,${dy}px)`;e.preventDefault();
+  },{passive:false});
+  sh.addEventListener("touchend",()=>{
+    if(drag){sh.style.transition="";if(dy>90)closeSheets();sh.style.transform=""}
+    y0=null;drag=false;
+  });
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheets()});
+$("#fab").onclick=()=>openExp(null);
+
+/* =========================================================
+   行程 data（來源：15(二)~18(五)、費用統計表、名物）
+   ========================================================= */
+const IC={
+  plane:'<path d="M10.5 3.5l1.5 0 2.5 6.5 5-.3c1 0 1.5.6 1.5 1.3s-.5 1.3-1.5 1.3l-5-.3-2.5 6.5h-1.5l1-6.7-3.5-.2-1.5 2h-1.5l.8-2.6-.8-2.6h1.5l1.5 2 3.5-.2z"/>',
+  car:'<path d="M5 16V12.5l1.8-4.2A2 2 0 0 1 8.6 7h6.8a2 2 0 0 1 1.8 1.3l1.8 4.2V16M4 16h16v2.5H4zM7 18.5V20M17 18.5V20"/><circle cx="8" cy="13.5" r=".9"/><circle cx="16" cy="13.5" r=".9"/>',
+  boat:'<path d="M4 15l1.5 4h13l1.5-4zM6.5 15V10h11v5M9 10V6.5h6V10M3 21c1.5 0 1.5-.8 3-.8s1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8"/>',
+  pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  food:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M16 21V3c-2 0-3.5 2.5-3.5 6s1.5 4 3.5 4"/>',
+  bed:'<path d="M3 18V7M3 14h18v4M21 14v-2.5A2.5 2.5 0 0 0 18.5 9H11v5M6.5 12a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/>',
+  park:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2.5-6 2.5 2.5V21M8.5 11l2-3.5 3.5 1 2 3 2.5 1M10.5 7.5L9 13"/>',
+};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+const L={
+  ferry:"https://japantravel.navitime.com/zh-tw/area/jp/depArrTimeList/00035244/00035245/00011570?direction=down&date=2027-01-06&hour=8",
+  matsudai:"https://miyajima-matsudai.co.jp/cn/schedule.html",
+  senkoji:"https://maps.app.goo.gl/QMvJ7JSaSNAYhRvD8",
+  orix:"https://car.orix.co.jp/tw/userguide/faq.html",
+  h1:"https://maps.app.goo.gl/r6YQPeQfdVPSS9Xv5",
+  h2:"https://maps.app.goo.gl/gWYqvwVYBkaPkUcXA",
+  h3:"https://maps.app.goo.gl/CTfzyZwthGYNU7868",
+  h4:"https://maps.app.goo.gl/YpfBAbYtzmVeSstK6",
+};
+/* 導航：地址、電話（日本車機多可用電話或住所搜尋）、Mapcode（查不到可靠資料的先留空，可在編輯時補上） */
+const NAV={
+  orix:{addr:"広島県三原市本郷町善入寺64-15",tel:"0848-86-9033",name:"オリックスレンタカー広島空港店"},
+  routein:{addr:"広島県三原市城町1-3-3",tel:"050-5576-7666",name:"ホテルルートイン三原駅前"},
+  wakura:{addr:"広島県廿日市市宮島口西1-1-37",tel:"",name:"グランヴィリオホテル宮島 和蔵"},
+  livemax:{addr:"広島県廿日市市宮島町魚之棚町634",tel:"0829-40-2882",name:"リブマックスリゾート安芸宮島"},
+  washington:{addr:"広島県広島市中区新天地2-7",tel:"082-553-2222",name:"広島ワシントンホテル"},
+  trustpark:{addr:"広島県広島市中区新天地2-7 広島東宝ビル",tel:"082-249-5261",name:"トラストパーク広島東宝ビル"},
+  tadanoumi:{addr:"",tel:"",name:"忠海港"},
+  senkoji:{addr:"",tel:"",name:"千光寺山ロープウェイ 山麓駅"},
+};
+const navUrl=q=>"https://www.google.com/maps/dir/?api=1&travelmode=driving&destination="+encodeURIComponent(q);
+function navBlock(n,note){
+  if(!n) return "";
+  const q=n.addr||n.name;
+  return `<div class="nav-box"><a class="navbtn" href="${navUrl(q)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg>Google 地圖導航</a>${note?`<div class="navnote">${esc(note)}</div>`:""}</div>`;
+}
+const lnk=(url,t)=>`<a class="lnk" href="${url}" target="_blank" rel="noopener">${ico("link")}${t}</a>`;
+
+const DAYS=[
+ {id:"d1",date:"2027-01-05",title:"抵達廣島，前往尾道",area:"廣島機場 → 尾道 → 三原",
+  ev:[
+   {t:"07:10",e:"10:25",k:"plane",cls:"fly",h:"台北 → 廣島",p:"10:25 抵達廣島機場"},
+   {t:"11:30",e:"12:00",k:"car",cls:"move",h:"領行李、取車",p:"ORIX 租車（廣島機場）",nav:NAV.orix},
+   {t:"12:00",e:"15:00",k:"car",cls:"move",h:"開往尾道，途中午餐"},
+   {t:"15:00",e:"17:00",k:"walk",h:"千光寺、貓之細道",nav:NAV.senkoji,
+    p:"纜車成人單程 ¥500、來回 ¥700",
+    times:{note:"纜車每 15 分鐘一班",list:["每小時 00","15","30","45 分"]},
+    link:[L.senkoji,"千光寺地圖"]},
+   {t:"",k:"food",h:"晚餐"},
+   {t:"",k:"bed",cls:"stay",h:"ホテルルートイン三原駅前",p:"含早餐　入住時付款",link:[L.h1,"飯店地圖"],nav:NAV.routein,
+    park:{name:"Craft Parking（飯店東側相鄰）",items:["自走式立體停車場，住宿優惠每晚 ¥800","限單次進出，多次出入可能另計"]}},
+  ]},
+ {id:"d2",date:"2027-01-06",title:"大久野島與瀨戶內海岸",area:"三原 → 忠海港 → 兔島 → 宮島口",
+  ev:[
+   {t:"08:30",k:"food",h:"飯店早餐"},
+   {t:"09:30",e:"10:00",k:"car",cls:"move",h:"飯店 → 忠海港",p:"停忠海港 第1無料公共駐車場（免費）",nav:NAV.tadanoumi},
+   {t:"10:00",k:"boat",h:"忠海港搭船到大久野島",
+    times:{note:"大三島渡輪",list:["08:30","09:40","10:50"],note2:"休暇村客船",list2:["10:25","11:20"]},
+    link:[L.ferry,"查看當日船班"]},
+   {t:"10:00",e:"12:00",k:"walk",h:"大久野島（兔島）",p:"預留 2–3 小時，最晚 13:00 離島"},
+   {t:"12:30",e:"13:30",k:"food",h:"午餐"},
+   {t:"13:30",e:"16:30",k:"car",cls:"move",h:"忠海港 → 宮島口",nav:NAV.wakura,p:"直走約 1.5 小時；沿海路線約 2.5 小時：三原 → 竹原（道の駅たけはら）→ 吳市 → 高屋台 → 宮島口"},
+   {t:"17:00",k:"bed",cls:"stay",h:"グランヴィリオホテル宮島 和蔵",p:"含早餐、晚餐及飲料",link:[L.h2,"飯店地圖"],nav:NAV.wakura,navNote:"免費停車場 171 台（先到先停），可停 15:00 至隔天 10:00"},
+   {t:"17:30",k:"food",h:"飯店晚餐"},
+  ],
+  eat:[["大久野島",["島上選擇不多，可先帶點心"]],["竹原（沿海路線）",["竹筍料理","可樂餅","魚飯","竹原燒","柚子／檸檬點心","日本酒"]]]},
+ {id:"d3",date:"2027-01-07",title:"宮島一日",area:"宮島口 ⇄ 嚴島",
+  ev:[
+   {t:"08:30",k:"food",h:"飯店早餐"},
+   {t:"10:00",k:"boat",h:"搭海上計程車前往宮島",p:"已預約飯店的海上タクシー 10:00",link:[L.matsudai,"松大汽船時刻表"]},
+   {t:"",k:"walk",h:"宮島一日遊"},
+   {t:"",k:"bed",cls:"stay",h:"Livemax Resort Aki-Miyajima",p:"含早餐",link:[L.h3,"飯店地圖"],nav:NAV.livemax,navNote:"飯店在宮島島上、沒有停車場，車子要停在宮島口一帶"},
+  ],
+  eat:[["宮島",["カレーパン","にぎり天","がんす（炸魚餅）"]]]},
+ {id:"d4",date:"2027-01-08",title:"回到廣島市區",area:"宮島 → 宮島口 → 廣島",
+  ev:[
+   {t:"09:00",e:"10:00",k:"food",h:"飯店早餐",p:"供應時間 08:00–10:30"},
+   {t:"10:00",e:"11:00",k:"boat",h:"搭船回宮島口",link:[L.matsudai,"松大汽船時刻表"]},
+   {t:"11:00",e:"12:00",k:"car",cls:"move",h:"宮島口 → 廣島市區",p:"直接開到トラストパーク広島東宝ビル停車",nav:NAV.trustpark},
+   {t:"12:00",e:"14:00",k:"food",h:"午餐"},
+   {t:"",k:"walk",h:"原爆圓頂館、廣島和平紀念公園"},
+   {t:"",k:"bed",cls:"stay",h:"広島ワシントンホテル",p:"Agoda 訂房",link:[L.h4,"飯店地圖"],nav:NAV.washington,
+    park:{name:"トラストパーク広島東宝ビル（塔式）",items:["每晚 ¥1,500，13:00 至隔日 13:00，可中途出庫","22:00–07:00 無人值守，不能進出","車位有限且不能預約，滿位需另找收費停車場"]}},
+  ],
+  eat:[["廣島",["お好み焼き","あなご飯","牡蠣料理","瀨戶內檸檬與八朔","レモンサワー","もみじ饅頭"]]]},
+ {id:"d5",date:"2027-01-09",title:"還車、回台北",area:"廣島 → 廣島機場",
+  ev:[
+   {t:"09:00",k:"car",cls:"move",h:"抵達廣島機場還車",p:"留到 1/10 的成員車輛延至 1/10 09:00 歸還",nav:NAV.orix,navNote:"日本租車通常要加滿油再還車，記得留加油收據"},
+   {t:"11:50",e:"13:50",k:"plane",cls:"fly",h:"廣島 → 台北",p:"13:50 抵達台北"},
+  ]},
+];
+
+function renderStubs(){
+  let h=`<button class="stub ov" aria-pressed="${ui.day==="ov"}" data-day="ov"><div class="m">交通</div><div class="d">總覽</div><div class="w">住宿</div></button>`;
+  DAYS.forEach((d,i)=>{const l=dLabel(d.date);h+=`<button class="stub${d.date===todayKey()?" today":""}" aria-pressed="${ui.day===d.id}" data-day="${d.id}"><div class="m">1月</div><div class="d num">${new Date(d.date+"T00:00").getDate()}</div><div class="w">週${l.wk}</div></button>`});
+  $("#stubs").innerHTML=h;
+  $("#stubs").querySelectorAll(".stub").forEach(b=>b.onclick=()=>goDay(b.dataset.day));
+  const act=$("#stubs .stub[aria-pressed=true]");
+  if(act){const c=$("#stubs");c.scrollTo({left:act.offsetLeft-c.clientWidth/2+act.offsetWidth/2,behavior:"smooth"})}
+}
+
+/* 行程頁左右滑動切換日期：左滑下一天、右滑前一天 */
+const DAY_ORDER=()=>["ov",...DAYS.map(d=>d.id)];
+function goDay(id,dir){
+  if(id===ui.day) return;
+  if(!dir){const o=DAY_ORDER();dir=o.indexOf(id)>o.indexOf(ui.day)?1:-1}
+  ui.day=id;renderTrip();window.scrollTo({top:0});
+  const tb=$("#tripBody");tb.classList.remove("in-l","in-r");void tb.offsetWidth;tb.classList.add(dir>0?"in-r":"in-l");
+}
+(function(){
+  const pg=$("#page-trip");let x0=null,y0=0,t0=0;
+  pg.addEventListener("touchstart",e=>{
+    if(e.touches.length!==1||e.target.closest(".stubs")){x0=null;return}
+    x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();
+  },{passive:true});
+  pg.addEventListener("touchend",e=>{
+    if(x0===null) return;
+    const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-t0>800) return;
+    const o=DAY_ORDER(),i=o.indexOf(ui.day),j=i+(dx<0?1:-1);
+    if(j>=0&&j<o.length) goDay(o[j],dx<0?1:-1);
+  },{passive:true});
+})();
+
+function renderTrip(){
+  renderStubs();
+  if(ui.day==="ov") return renderOverview();
+  const d=DAYS.find(x=>x.id===ui.day), l=dLabel(d.date), idx=DAYS.indexOf(d)+1;
+  let h=`<div class="dayttl"><h2>${esc(d.title)}</h2><p>第 ${idx} 天　${l.md}（${l.wk}）　${esc(d.area)}</p></div><div class="tl">`;
+  /* 今天：標出進行中的那一項（還沒開始就標第一項） */
+  const evs=mergedEvents(d);let hi=-1,started=false;
+  if(d.date===todayKey()){
+    const t=nowHM();
+    evs.forEach((ev,i)=>{const S=ev.mine?(ev.start||ev._k):(ev.t||ev._k);if(S<=t){hi=i;started=true}});
+    if(hi<0) hi=0;
+  }
+  const nowTag=i=>i===hi?`<span class="nowtag">${started?"進行中":"接下來"}</span>`:"";
+  evs.forEach((ev,i)=>{
+    const nc=i===hi?" now":"";
+    if(ev.mine){
+      const kk=kindOf(ev.kind);
+      h+=`<div class="ev mine ${kk.cls||""}${nc}">
+        <div class="tm num">${ev.start||""}${ev.end?`<small>– ${ev.end}</small>`:""}</div>
+        <div class="dot">${ico(kk.ic)}</div>
+        <button class="bd" data-cid="${ev.id}" aria-label="編輯 ${esc(ev.title)}"><h5>${esc(ev.title)}<span class="own">${ev.base?"已修改":"自己加的"}</span>${nowTag(i)}</h5>
+          ${ev.memo?`<p class="memo">${esc(ev.memo)}</p>`:""}
+          ${ev.link?`<span class="lnk" data-href="${esc(ev.link)}">${ico("link")}開啟連結</span>`:""}
+        </button>${ev.addr?`<div class="navwrap">${navBlock({addr:ev.addr,name:ev.title})}</div>`:""}</div>`;
+      return;
+    }
+    h+=`<div class="ev ${ev.cls||""}${nc}">
+      <div class="tm num">${ev.t||""}${ev.e?`<small>– ${ev.e}</small>`:""}</div>
+      <div class="dot">${ico(ev.k)}</div>
+      <div class="bd" role="button" tabindex="0" data-bid="${ev.bid}" aria-label="編輯 ${esc(ev.h)}"><h5>${esc(ev.h)}${nowTag(i)}</h5>${ev.p?`<p>${esc(ev.p)}</p>`:""}
+      ${ev.times?`<div class="times">${ev.times.note?`<em>${esc(ev.times.note)}</em>`:""}${ev.times.list.map(t=>`<span class="num">${t}</span>`).join("")}${ev.times.note2?`<em>${esc(ev.times.note2)}</em>${ev.times.list2.map(t=>`<span class="num">${t}</span>`).join("")}`:""}</div>`:""}
+      ${ev.link?lnk(ev.link[0],ev.link[1]):""}
+      ${navBlock(ev.nav,ev.navNote)}
+      ${ev.park?`<div class="park"><b>${ico("park")}停車　${esc(ev.park.name)}</b><ul>${ev.park.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div>`:""}
+      </div></div>`;
+  });
+  h+=`</div>`;
+  h+=`<button class="addev" id="addEv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>新增行程到 ${l.md}（${l.wk}）</button>`;
+  const hid=custom.filter(c=>c.base&&c.hidden&&c.date===d.date);
+  h+=`<p class="edithint">點任何一項行程都可以修改${hid.length?`　・　已刪除 ${hid.length} 項原有行程 <button class="linkbtn" id="restoreHidden">全部還原</button>`:""}</p>`;
+  if(d.eat){
+    h+=`<div class="eat"><h4>當地名物</h4>${d.eat.map(([g,arr])=>`<div class="grp">${esc(g)}</div><div class="tags">${arr.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`).join("")}</div>`;
+  }
+  $("#tripBody").innerHTML=h;
+  $("#addEv").onclick=()=>openEv(null,d.date);
+  $("#tripBody").querySelectorAll("[data-cid]").forEach(b=>b.onclick=e=>{
+    const a=e.target.closest("[data-href]");
+    if(a){window.open(a.dataset.href,"_blank","noopener");return}
+    openEv(b.dataset.cid);
+  });
+  $("#tripBody").querySelectorAll("[data-bid]").forEach(b=>{
+    b.onclick=e=>{if(e.target.closest("a,.cp"))return;openEv(b.dataset.bid)};
+    b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openEv(b.dataset.bid)}};
+  });
+  const rh=$("#restoreHidden");
+  if(rh) rh.onclick=()=>{hid.forEach(c=>{custom=custom.filter(x=>x.id!==c.id);cloudDel("itinerary",c.id)});renderTrip()};
+}
+
+/* ---------- 自訂行程 ---------- */
+const CKEY="hiro2027.custom";
+let custom=[];   // 由 Firestore 即時同步
+const KINDS=[
+  {id:"spot",t:"景點",ic:"walk"},
+  {id:"food",t:"用餐",ic:"food"},
+  {id:"move",t:"開車",ic:"car",cls:"move"},
+  {id:"boat",t:"搭船",ic:"boat"},
+  {id:"fly",t:"航班",ic:"plane",cls:"fly"},
+  {id:"stay",t:"住宿",ic:"bed",cls:"stay"},
+  {id:"other",t:"其他",ic:"pin"},
+];
+const kindOf=id=>KINDS.find(x=>x.id===id)||KINDS.find(x=>x.id==="other");
+/* 原有行程（Excel 帶入）的編號：d1-0、d1-1…；修改後會存成同編號的雲端資料，base:true */
+const KMAP={walk:"spot",food:"food",car:"move",bed:"stay",plane:"fly",boat:"boat",pin:"other"};
+const baseId=(d,i)=>d.id+"-"+i;
+const isBaseId=id=>/^d\d+-\d+$/.test(id||"");
+function baseToRec(d,i){
+  const ev=d.ev[i];
+  const t=ev.times, pk=ev.park;
+  const memo=[ev.p,
+    t&&[t.note&&(t.note+"："+t.list.join("、")),t.note2&&(t.note2+"："+t.list2.join("、"))].filter(Boolean).join("\n"),
+    pk&&("停車："+pk.name+"\n"+pk.items.map(x=>"・"+x).join("\n"))].filter(Boolean).join("\n");
+  const n=ev.nav||{};
+  return {id:baseId(d,i),date:d.date,title:ev.h,start:ev.t||"",end:ev.e||"",kind:KMAP[ev.k]||"other",memo:memo.slice(0,300),link:ev.link?ev.link[0]:"",addr:n.addr||n.name||"",base:true};
+}
+/* 依時間把自訂項目插進原本的時間軸；沒寫時間的原本項目沿用前一項的時間，住宿固定排最後 */
+function mergedEvents(d){
+  const ov=new Set(custom.filter(c=>c.base).map(c=>c.id));
+  let last="00:00";const keyOf={};const base=[];
+  d.ev.forEach((ev,i)=>{
+    let key;
+    if(ev.cls==="stay") key=ev.t||"23:59";   // 住宿有寫時間就照時間排，沒寫就排最後
+    else if(ev.t){key=ev.t;last=ev.e||ev.t}
+    else key=last;
+    const id=baseId(d,i);keyOf[id]=key;
+    if(!ov.has(id)) base.push({...ev,bid:id,_k:key,_o:0,_i:i});   // 改過的原有行程改用雲端那份
+  });
+  const mine=custom.filter(c=>c.date===d.date&&!c.hidden).map((c,i)=>({...c,mine:true,
+    _k:c.start||(c.base&&keyOf[c.id])||(c.kind==="stay"?"23:59":"23:58"),
+    _o:c.base?0:1,_i:c.base?+c.id.split("-")[1]:i+100}));
+  return [...base,...mine].sort((a,b)=>a._k.localeCompare(b._k)||a._o-b._o||a._i-b._i);
+}
+
+let evForm={id:null,kind:"spot"};
+function renderKinds(){
+  $("#eKinds").innerHTML=KINDS.map(k=>`<button class="kind" aria-pressed="${evForm.kind===k.id}" data-k="${k.id}">${ico(k.ic)}${k.t}</button>`).join("");
+  $("#eKinds").querySelectorAll(".kind").forEach(b=>b.onclick=()=>{evForm.kind=b.dataset.k;renderKinds()});
+}
+function openEv(id,date){
+  let c=id?custom.find(x=>x.id===id):null;
+  const edited=!!(c&&c.base);
+  if(!c&&isBaseId(id)){const [did,ix]=id.split("-");const d=DAYS.find(x=>x.id===did);if(d)c=baseToRec(d,+ix)}
+  evForm={id:c?c.id:null,kind:c?c.kind:"spot",base:!!(c&&c.base)};
+  $("#eReset").hidden=!edited;
+  $("#evTitle").textContent=c?"編輯行程":"新增行程";
+  $("#eDay").innerHTML=DAYS.map(d=>{const l=dLabel(d.date);return `<option value="${d.date}">${l.md}（${l.wk}）${esc(d.title)}</option>`}).join("");
+  $("#eDay").value=c?c.date:date;
+  $("#eTitle").value=c?c.title:"";
+  $("#eStart").value=c?c.start:"";
+  $("#eEnd").value=c?c.end:"";
+  $("#eMemo").value=c?c.memo:"";
+  $("#eLink").value=c?c.link:"";
+  evForm.addr=c?(c.addr||""):"";   // 地址不顯示在表單，只用來保留導航按鈕
+  $("#eErr").textContent="";
+  $("#eDel").hidden=!c;$("#eDel").textContent="刪除";$("#eDel").dataset.armed="";
+  renderKinds();
+  openSheet("#evSheet");
+  if(!c) setTimeout(()=>$("#eTitle").focus(),280);
+}
+$("#evClose").onclick=closeSheets;
+$("#eSave").onclick=()=>{
+  const title=$("#eTitle").value.trim(), link=$("#eLink").value.trim();
+  const start=$("#eStart").value, end=$("#eEnd").value;
+  if(!title) return $("#eErr").textContent="請輸入標題";
+  if(link&&!/^https?:\/\//i.test(link)) return $("#eErr").textContent="連結請以 http:// 或 https:// 開頭";
+  if(start&&end&&end<start) return $("#eErr").textContent="結束時間要晚於開始時間";
+  const rec={id:evForm.id||"c"+Date.now().toString(36),date:$("#eDay").value,title,start,end:start?end:"",kind:evForm.kind,memo:$("#eMemo").value.trim(),link,
+    };
+  if(evForm.addr) rec.addr=evForm.addr;   // 沒有地址就不送這個欄位
+  if(evForm.base) rec.base=true;
+  const i=custom.findIndex(x=>x.id===rec.id);
+  i>=0?custom[i]=rec:custom.push(rec);
+  cloudPut("itinerary",rec);
+  const day=DAYS.find(d=>d.date===rec.date);
+  if(day) ui.day=day.id;
+  closeSheets();renderTrip();
+};
+$("#eDel").onclick=()=>{
+  const b=$("#eDel");
+  if(!b.dataset.armed){b.dataset.armed="1";b.textContent="確定刪除？";return}
+  if(evForm.base){
+    /* 原有行程：留一筆「已刪除」的紀錄，之後可以還原 */
+    const cur=custom.find(x=>x.id===evForm.id);
+    let rec=cur?{...cur}:null;
+    if(!rec){const [did,ix]=evForm.id.split("-");rec=baseToRec(DAYS.find(x=>x.id===did),+ix)}
+    rec.hidden=true;rec.base=true;
+    custom=custom.filter(x=>x.id!==rec.id);custom.push(rec);cloudPut("itinerary",rec);
+  } else {
+    custom=custom.filter(x=>x.id!==evForm.id);cloudDel("itinerary",evForm.id);
+  }
+  closeSheets();renderTrip();
+};
+$("#eReset").onclick=()=>{
+  custom=custom.filter(x=>x.id!==evForm.id);cloudDel("itinerary",evForm.id);
+  toast("已還原成原本的內容");closeSheets();renderTrip();
+};
+
+function renderOverview(){
+  const back=["jaden","jason","nathan","jimmy","jimmyf","vito"].map(i=>P[i].name).join("、");
+  const self=["jerry","evan","evanf"].map(i=>P[i].name).join("、");
+  const hotels=[
+    ["5","二","ホテルルートイン三原駅前","三原　含早餐　入住時付款","雙人房每人約 NT$1,230（單人房 NT$1,670）",L.h1],
+    ["6","三","グランヴィリオホテル宮島 和蔵","宮島口　含早晚餐及飲料","每人約 NT$4,256",L.h2],
+    ["7","四","Livemax Resort Aki-Miyajima","宮島口　含早餐","每人約 NT$1,264",L.h3],
+    ["8","五","広島ワシントンホテル","廣島市區　Agoda","每人約 NT$1,214",L.h4],
+  ];
+  let h=`<div class="dayttl"><h2>交通與住宿</h2><p>4 晚 5 天，15 位成員，自駕移動</p></div>
+  <section class="ovsec"><h3>航班</h3>
+    <div class="flight"><div class="tag">去程　1/5（二）</div>
+      <div class="pt"><b class="num">07:10</b><span>台北</span></div>${ico("plane")}<div class="pt r"><b class="num">10:25</b><span>廣島</span></div></div>
+    <div class="flight"><div class="tag">回程　1/9（六）</div>
+      <div class="pt"><b class="num">11:50</b><span>廣島</span></div>${ico("plane")}<div class="pt r"><b class="num">13:50</b><span>台北</span></div></div>
+    <div class="note"><b>1/10（日）回程：</b>${esc(back)}<br><b>自行訂票：</b>${esc(self)}</div>
+  </section>
+  <section class="ovsec"><h3>租車</h3>
+    <div class="card">
+      <h4>ORIX 租車・廣島機場</h4>
+      <div class="hint">1/5 11:30 取車，1/9 09:30 還車（留 1/10 的車延至 1/10 09:00）</div>
+      <div class="plan"><div>EA 方案　Note e-POWER、Aqua、Fit Hybrid 等</div><span>1/5–1/9　網路刷卡</span><b class="num">¥41,789</b></div>
+      <div class="plan"><div>RA　Rocky 等</div><span>1/5–1/9　店鋪付款</span><b class="num">¥47,850</b></div>
+      <div class="plan"><div>RA 方案　Rocky 等</div><span>1/5–1/10　網路刷卡</span><b class="num">¥51,678</b></div>
+      <div class="plan"><div>WA(8) 方案　Noah、Serena、Stepwagon 等</div><span>1/5–1/10　網路刷卡</span><b class="num">¥84,282</b></div>
+      <p class="hint" style="margin:10px 0 0">租車每人約 NT$2,645（至 1/9）／NT$3,422（至 1/10）；油錢與 ETC 每人約 NT$500</p>
+      ${lnk(L.orix,"ORIX 常見問題")}
+    </div>
+  </section>
+  <section class="ovsec"><h3>住宿</h3>
+    ${hotels.map(x=>`<div class="hotel"><div class="n"><b class="num">1/${x[0]}</b><span>週${x[1]}</span></div><div><h5>${esc(x[2])}</h5><p>${esc(x[3])}</p><div class="px num">${esc(x[4])}</div>${lnk(x[5],"飯店地圖")}</div></div>`).join("")}
+  </section>
+  <section class="ovsec"><h3>緊急聯絡</h3>
+    <div class="card sos">
+      <div class="sos-top">
+        <a href="tel:110" class="sosbtn"><b>110</b><span>警察（事故）</span></a>
+        <a href="tel:119" class="sosbtn red"><b>119</b><span>救護車・消防</span></a>
+      </div>
+      <p class="hint" style="margin:10px 0 4px">發生車禍：先確認人員安全並報警（110），再聯絡租車公司。</p>
+      ${[
+        ["ORIX 租車 廣島空港店","0848-86-9033","營業 8:00–20:00；夜間故障請撥租車合約上的緊急專線"],
+        ["日本觀光局旅客熱線","050-3816-2787","24 小時，可說中文"],
+        ["台北駐大阪經濟文化辦事處　急難專線","090-8794-4568","轄區含廣島，非緊急勿撥"],
+        ["台北駐大阪經濟文化辦事處　辦公室","06-6227-8623","上班時間：護照遺失等領務"],
+        ["ホテルルートイン三原駅前（1/5）","050-5576-7666",""],
+        ["グランヴィリオホテル宮島 和蔵（1/6）","","電話請看訂房確認信"],
+        ["Livemax Resort Aki-Miyajima（1/7）","0829-40-2882",""],
+        ["広島ワシントンホテル（1/8）","082-553-2222",""],
+        ["トラストパーク広島東宝ビル（1/8 停車）","082-249-5261",""],
+      ].map(([n,t,note])=>`<div class="sosrow"><div><b>${esc(n)}</b>${note?`<span>${esc(note)}</span>`:""}</div>${t?`<a class="num" href="tel:${t.replace(/-/g,"")}">${t}</a>`:""}</div>`).join("")}
+    </div>
+  </section>
+  <section class="ovsec"><h3>停車</h3>
+    <div class="hotel"><div class="n"><b class="num">1/5</b><span>三原</span></div><div><h5>Craft Parking</h5><p>飯店東側相鄰，住宿優惠每晚 ¥800，限單次進出</p></div></div>
+    <div class="hotel"><div class="n"><b class="num">1/6</b><span>忠海</span></div><div><h5>忠海港 第1無料公共駐車場</h5><p>搭船去大久野島時停放，免費</p></div></div>
+    <div class="hotel"><div class="n"><b class="num">1/6</b><span>宮島口</span></div><div><h5>和蔵 免費停車場</h5><p>171 台、先到先停，可停 15:00 至隔天 10:00</p></div></div>
+    <div class="hotel warnc"><div class="n"><b class="num">1/7</b><span>宮島口</span></div><div><h5>還沒安排</h5><p>Livemax 在宮島島上、沒有停車場；和蔵停車場只能停到 1/7 早上 10:00。1/7 晚上車子要停哪裡，請另外確認。</p></div></div>
+    <div class="hotel"><div class="n"><b class="num">1/8</b><span>廣島</span></div><div><h5>トラストパーク広島東宝ビル</h5><p>塔式，每晚 ¥1,500；22:00–07:00 不能進出，無法預約</p></div></div>
+  </section>`;
+  $("#tripBody").innerHTML=h;
+}
+
+/* =========================================================
+   tabs
+   ========================================================= */
+function setTab(t){
+  ui.tab=t;
+  document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+  $("#page-split").classList.toggle("on",t==="split");
+  $("#page-trip").classList.toggle("on",t==="trip");
+  $("#pageTitle").textContent=t==="split"?"分攤":"行程";
+  $("#fab").hidden=t!=="split";
+  document.querySelector(".top").classList.toggle("flat",t==="split");
+  setTopH();
+  t==="split"?renderSplit():renderTrip();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+
+function setTopH(){document.documentElement.style.setProperty("--toph",document.querySelector(".top").offsetHeight+"px")}
+window.addEventListener("resize",setTopH);
+document.querySelector(".top").classList.add("flat");
+renderSplit();
+renderTrip();
+setTopH();
+if(document.fonts)document.fonts.ready.then(setTopH);
+
+/* 旅途期間打開網頁：直接到今天的行程，捲到進行中的那一項 */
+function scrollToNow(){requestAnimationFrame(()=>{const el=document.querySelector("#tripBody .ev.now");if(el){const y=el.getBoundingClientRect().top+scrollY-(document.querySelector(".top").offsetHeight+90);window.scrollTo({top:Math.max(0,y),behavior:"smooth"})}})}
+(function(){
+  const td=DAYS.find(d=>d.date===todayKey());
+  if(td){ui.day=td.id;setTab("trip");scrollToNow()}
+})();
+/* 每分鐘更新一次「進行中」 */
+setInterval(()=>{if(ui.tab==="trip"&&ui.day!=="ov"&&!document.querySelector(".sheet.on")){const d=DAYS.find(x=>x.id===ui.day);if(d&&d.date===todayKey())renderTrip()}},60000);
+
+/* ---------- 給 Firebase 模組呼叫的介面 ---------- */
+const sheetOpen=()=>!!document.querySelector(".sheet.on");
+window.App={
+  Cloud,
+  setExpenses(list){cacheSet("expenses",list);expenses=applyQueue(list,"expenses");if(ui.tab==="split")renderSplit()},
+  setCustom(list){cacheSet("itinerary",list);custom=applyQueue(list,"itinerary");if(ui.tab==="trip"&&ui.day!=="ov")renderTrip()},
+  onReady(){flushQueue()},
+  setRate(r){if(typeof r==="number"&&r>0&&r!==rate){rate=r;store.set(RATEKEY,r);if(ui.tab==="split"&&!(document.activeElement&&document.activeElement.id==="rateIn"))renderSplit()}},
+  setStatus(state,text){const el=$("#sync");el.className="sync "+state;el.querySelector("b").textContent=text},
+  showGate(msg){const g=$("#gate");g.hidden=false;$("#gateErr").textContent=msg||"";setTimeout(()=>$("#gateIn").focus(),50)},
+  hideGate(){$("#gate").hidden=true},
+  toast,
+};
+/* 上次同步下來的資料先顯示出來（加上還沒上傳的），沒網路也看得到 */
+function cacheSet(k,list){const c=store.get(CACHEKEY,{});c[k]=list;store.set(CACHEKEY,c)}
+(function(){
+  const c=store.get(CACHEKEY,{});
+  expenses=applyQueue(c.expenses||[],"expenses");
+  custom=applyQueue(c.itinerary||[],"itinerary");
+  const r=queue.filter(q=>q.op==="rate").pop(); if(r) rate=r.data;
+  renderSplit();renderTrip();
+})();
+/* Firebase 程式庫載不進來時（例如沒網路），改用離線模式 */
+setTimeout(()=>{if(!Cloud.ready) showOffline()},6000);
+</script>
+
+<!-- =========================================================
+     Firebase 即時同步（Firestore）
+     資料路徑：trips/{團體代碼}/expenses、itinerary、meta/settings
+     ========================================================= -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, doc, onSnapshot, setDoc, deleteDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDgJxBu3WaiVM39lE6tDOq30UZXJgvgbqw",
+  authDomain: "hiroshima-2027.firebaseapp.com",
+  projectId: "hiroshima-2027",
+  storageBucket: "hiroshima-2027.firebasestorage.app",
+  messagingSenderId: "51679124924",
+  appId: "1:51679124924:web:5e8227d8c76e1e67605fb9"
+};
+
+window.__fbLoaded = true;
+const App = window.App;
+const CODEKEY = "hiro2027.code";
+const app = initializeApp(firebaseConfig);
+let db;
+try {
+  db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+} catch (e) {
+  db = initializeFirestore(app, {});   // 不支援離線快取的瀏覽器（例如部分無痕模式）
+}
+
+const getCode = () => { try { return localStorage.getItem(CODEKEY) } catch (e) { return null } };
+const setCode = c => { try { c ? localStorage.setItem(CODEKEY, c) : localStorage.removeItem(CODEKEY) } catch (e) {} };
+
+/* 網址帶 #g=代碼 時直接使用 */
+const m = location.hash.match(/(?:^#|&)g=([^&]+)/);
+if (m) { setCode(decodeURIComponent(m[1]).trim()); history.replaceState(null, "", location.pathname + location.search); }
+
+let unsubs = [];
+let pending = false, fromCache = true;
+function refreshStatus() {
+  if (!navigator.onLine) App.setStatus("off", pending ? "離線中，有資料待上傳" : "離線中");
+  else if (pending) App.setStatus("wait", "同步中");
+  else if (fromCache) App.setStatus("wait", "連線中");
+  else App.setStatus("ok", "已同步");
+}
+addEventListener("online", refreshStatus);
+addEventListener("offline", refreshStatus);
+
+function onDenied() {
+  unsubs.forEach(u => u()); unsubs = [];
+  App.Cloud.ready = false; setCode(null);
+  App.setStatus("off", "未登入");
+  App.showGate("團體代碼不正確，請重新輸入");
+}
+const listErr = e => { if (e.code === "permission-denied") onDenied(); else App.toast("同步錯誤：" + e.message); };
+
+function start(code) {
+  const base = ["trips", code];
+  const col = name => collection(db, ...base, name);
+  App.Cloud.code = code;
+  App.Cloud.put = (name, id, data) => setDoc(doc(db, ...base, name, id), data);
+  App.Cloud.del = (name, id) => deleteDoc(doc(db, ...base, name, id));
+  App.Cloud.setRate = r => setDoc(doc(db, ...base, "meta", "settings"), { rate: r }, { merge: true });
+  App.Cloud.ready = true;
+  App.onReady();
+
+  unsubs.push(onSnapshot(col("expenses"), { includeMetadataChanges: true }, snap => {
+    pending = snap.metadata.hasPendingWrites; fromCache = snap.metadata.fromCache; refreshStatus();
+    App.setExpenses(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+  }, listErr));
+  unsubs.push(onSnapshot(col("itinerary"), snap => {
+    App.setCustom(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+  }, listErr));
+  unsubs.push(onSnapshot(doc(db, ...base, "meta", "settings"), snap => {
+    const d = snap.data(); if (d && typeof d.rate === "number") App.setRate(d.rate);
+  }, listErr));
+  refreshStatus();
+}
+
+/* 第一次輸入代碼：先向雲端確認代碼正確 */
+async function tryCode(code) {
+  const btn = document.getElementById("gateBtn");
+  btn.disabled = true; btn.textContent = "確認中…";
+  try {
+    await getDoc(doc(db, "trips", code, "meta", "settings"));
+    setCode(code); App.hideGate(); start(code);
+  } catch (e) {
+    if (e.code === "permission-denied") App.showGate("團體代碼不正確，請再確認一次");
+    else App.showGate(navigator.onLine ? "連線失敗，請稍後再試（" + e.code + "）" : "第一次進入需要網路，請連上網路後再試");
+  } finally { btn.disabled = false; btn.textContent = "進入"; }
+}
+document.getElementById("gateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = document.getElementById("gateIn").value.trim();
+  if (v) tryCode(v);
+});
+
+const saved = getCode();
+if (saved) start(saved); else { App.setStatus("off", "未登入"); App.showGate(); }
+</script>
+</body>
+</html>
